@@ -82,7 +82,7 @@ API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。bu
 
 首轮原生试验已归档为失败：228 个空载箱与第 229 个拒绝均通过，216 箱已完成各 2 GiB 校验，但最后 12 箱加载时物理可用 RAM 降至 8 GiB 以下，保护自动中止，宿主及 sandbox cgroup OOM kill 增量均为零。原大页池与 Nomad 客户端已恢复，但原版进程启动时仍需回收遗留网络槽位，不能把启动进程等同于恢复 Ready。随后补充专用 Pilot 空闲槽位清理，并在原任务停用且无 VMM 时批量移除实验规则及 E2B namespace 锚点。
 
-堆采样中 PrefetchTracker.Add 占约 7.3 GiB，占采样 live Go heap 82%。新增只对 ordinary 4 KiB 模式生效的稀疏分块编码，保留页索引、首次访问顺序及访问类型；hugepage 模式保持原实现。2 GiB 顺序访问分配量由 100,762,680 字节降至 4,232,456 字节，追踪字本身 4 MiB。随机/稀疏/重复/扩展访问类型等价性及 block 全量 race 检查通过。候选正在同样的 228 箱、456 GiB 预算下重测，尚未确认最终通过。执行源代码为 [native/benchmark.py](../../../experiments/pilot-memory-overcommit/stress/native/benchmark.py)。
+堆采样中 PrefetchTracker.Add 占约 7.3 GiB，占采样 live Go heap 82%。新增只对 ordinary 4 KiB 模式生效的稀疏分块编码，保留页索引、首次访问顺序及访问类型；hugepage 模式保持原实现。2 GiB 顺序访问分配量由 100,762,680 字节降至 4,232,456 字节，追踪字本身 4 MiB。随机/稀疏/重复/扩展访问类型等价性及 block 全量 race 检查通过。候选正在同样的 228 箱、456 GiB 预算下重测，尚未确认最终通过。 第二轮在 144 箱档位进一步核实，每箱约 100 MiB 的文件缓存/slab 可回收。单箱执行 guest `sync` 和 `drop_caches` 返回约 65 MiB 空闲 RAM，2 GiB mmap 的校验及进程身份保持。随后本轮显式对全部 228 箱执行一次同样回收；这属于本轮配置，不能把结果描述为只靠元数据压缩，不能把清 cache 当成释放应用工作集。8 GiB 宿主保护线、456 GiB 预算及 2 GiB mmap 大小保持不变。生产侧自动缓存回收控制器尚未实现。执行源代码为 [native/benchmark.py](../../../experiments/pilot-memory-overcommit/stress/native/benchmark.py)。
 
 ## 建议
 

@@ -1638,3 +1638,11 @@ per page. This preserves exact PrefetchData values and arbitrary access kinds;
 unknown kinds use the existing map fallback. Hugepage pools retain their original
 representation. A 2 GiB sequential working set needs 4 MiB of tracking words,
 with the public prefetch map materialized only when requested for a snapshot.
+
+The native stress fixture also exposes `reclaim-guest-cache.py`, an explicit
+one-time guest `sync` and `drop_caches` step. This releases reclaimable guest
+file/slab caches through the existing free-page reporting device, preserving
+4 GiB boot RAM and the entire 2 GiB mmap working set. It is recorded separately
+from tracking compaction: a result using this step is a cache-reclaimed test
+configuration, not evidence that the untrimmed pool has the same density.
+This fixture step does not implement a production cache reclamation controller.
