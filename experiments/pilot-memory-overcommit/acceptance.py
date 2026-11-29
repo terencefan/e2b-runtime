@@ -7,7 +7,7 @@ WORK = Path('/opt/e2b-memory-pilot')
 KEY = (WORK/'team.key').read_text().strip()
 RESULT = {'status':'running','checks':{},'sandbox_ids':[]}
 RECEIPT = WORK/'overcommit-acceptance.json'
-PREVIOUS = json.loads(RECEIPT.read_text()) if os.getenv('PILOT_REUSE_ORDINARY') and RECEIPT.exists() else {}
+PREVIOUS = json.loads(RECEIPT.read_text()) if os.getenv('PILOT_REUSE_ORDINARY') == '1' and RECEIPT.exists() else {}
 TEMPLATE = PREVIOUS.get('checks',{}).get('template',{}).get('name') or 'ordinary-4g-2x-' + str(int(time.time()))
 
 def record(name, value):
@@ -51,6 +51,11 @@ for i in range(0,size,4096): m[i:i+8]=struct.pack('Q',i^salt)
 p=Path('/tmp/overcommit-workset.json')
 end=time.monotonic()+900
 while time.monotonic()<end:
+ if Path('/tmp/overcommit-release').exists():
+  m.close()
+  p.write_text(json.dumps({'bytes':0,'released':True,'pid':os.getpid(),'utc':time.time()}))
+  while time.monotonic()<end: time.sleep(5)
+  break
  for i in range(0,size,4096):
   assert m[i:i+8]==struct.pack('Q',i^salt)
  p.write_text(json.dumps({'bytes':size,'verified':True,'pid':os.getpid(),'utc':time.time()}))
@@ -138,6 +143,20 @@ try:
         time.sleep(2)
     assert after['verified'] and after['pid']==before['pid'] and after['utc']>before['utc'],after
     record('resume_workset_preserved',{'pid':after['pid'],'bytes':after['bytes'],'verified':after['verified']})
+    if os.getenv('PILOT_VERIFY_RECLAIM') == '1':
+        before_release=host_memory()
+        boundary='e2b-reclaim-boundary'
+        payload=(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="release"\r\nContent-Type: application/octet-stream\r\n\r\nrelease\r\n--{boundary}--\r\n').encode()
+        headers={'E2b-Sandbox-Id':resumed['sandboxID'],'E2b-Sandbox-Port':'49983','X-Access-Token':resumed['envdAccessToken'],'Content-Type':'multipart/form-data; boundary='+boundary}
+        with urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:3002/files?path=%2Ftmp%2Fovercommit-release',data=payload,headers=headers),timeout=20) as r:assert r.status in (200,201,204)
+        for _ in range(60):
+            status=json.loads(read_file(resumed,'/tmp/overcommit-workset.json'))
+            current=host_memory()
+            if status.get('released') and before_release['firecracker_pss_kib']-current['firecracker_pss_kib'] > 1024*1024:break
+            time.sleep(2)
+        else:raise TimeoutError('guest free pages did not reclaim at least 1GiB of host PSS')
+        record('free_pages_reclaimed',{'before':before_release,'after':current,'guest':status,'still_running':inspect(resumed)})
+
     RESULT['status']='passed'
 except Exception as e:
     RESULT['status']='failed';RESULT['error']=str(e);raise
