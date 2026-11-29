@@ -1608,3 +1608,10 @@ all grow at once. The initial experiment uses a 12 GiB nested KVM VM with an
 8 GiB sandbox budget and four 4 GiB sandboxes, leaving physical headroom for the
 OS and runtime. Host cgroup isolation bounds the experiment. This mode is not a
 production release or evidence that 228 full-size guests have been tested.
+
+`E2B_MEMORY_REPORT_FREE_PAGES=true` installs a zero-MiB balloon with free-page
+reporting in freshly built ordinary-page templates. This returns free guest
+pages to the host while keeping full boot RAM visible. Acceptance checks both
+VMM PSS and host MemAvailable after snapshot recovery and release. The fixture
+runs with swap and KSM disabled. Ordinary-pool admin metrics show the observed
+host sample; full declared memory remains a separate allocation counter.
