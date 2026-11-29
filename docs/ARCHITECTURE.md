@@ -1631,3 +1631,10 @@ stack service cgroup. The original Nomad job and Kubernetes Service are preserve
 The fixture also releases and regrows 32 live working sets without reducing
 4 GiB guest-visible memory. A checked-in target is not a completed test result;
 consult the dated evidence report for measured status.
+
+Ordinary 4 KiB pools encode prefetch metadata in sparse 1024-entry chunks of
+64-bit words (first-access order plus access kind), instead of a Go map entry
+per page. This preserves exact PrefetchData values and arbitrary access kinds;
+unknown kinds use the existing map fallback. Hugepage pools retain their original
+representation. A 2 GiB sequential working set needs 4 MiB of tracking words,
+with the public prefetch map materialized only when requested for a snapshot.
