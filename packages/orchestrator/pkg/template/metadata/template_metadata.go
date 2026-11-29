@@ -189,13 +189,16 @@ type Balloon struct {
 }
 
 type Template struct {
-	Version      uint64           `json:"version"`
-	Template     TemplateMetadata `json:"template"`
-	Context      Context          `json:"context"`
-	Start        *Start           `json:"start,omitempty"`
-	FromImage    *string          `json:"from_image,omitempty"`
-	FromTemplate *FromTemplate    `json:"from_template,omitempty"`
-	Prefetch     *Prefetch        `json:"prefetch,omitempty"`
+	// MemoryBacking describes the VM snapshot's backing, not its storage block size.
+	// Empty is the legacy hugepage format. Cold builds stamp the actual mode.
+	MemoryBacking string           `json:"memory_backing,omitempty"`
+	Version       uint64           `json:"version"`
+	Template      TemplateMetadata `json:"template"`
+	Context       Context          `json:"context"`
+	Start         *Start           `json:"start,omitempty"`
+	FromImage     *string          `json:"from_image,omitempty"`
+	FromTemplate  *FromTemplate    `json:"from_template,omitempty"`
+	Prefetch      *Prefetch        `json:"prefetch,omitempty"`
 
 	// CmdlineArgs records the extra guest kernel command line parameters this template's
 	// kernel booted with, parsed and normalised. Nil is the default command line, which is
@@ -477,6 +480,7 @@ func (t Template) BasedOn(
 
 func (t Template) NewVersionTemplate(metadata TemplateMetadata) Template {
 	return Template{
+		MemoryBacking:    t.MemoryBacking,
 		Version:          CurrentVersion,
 		Template:         metadata,
 		Context:          t.Context,
@@ -500,6 +504,7 @@ func (t Template) NewVersionTemplate(metadata TemplateMetadata) Template {
 
 func (t Template) SameVersionTemplate(metadata TemplateMetadata) Template {
 	return Template{
+		MemoryBacking:    t.MemoryBacking,
 		Version:          t.Version,
 		Template:         metadata,
 		Context:          t.Context,
@@ -541,6 +546,7 @@ func (t Template) WithVcpuCount(vcpus int64) Template {
 // WithPrefetch returns a copy of the template with the given prefetch mapping.
 func (t Template) WithPrefetch(prefetch *Prefetch) Template {
 	return Template{
+		MemoryBacking:      t.MemoryBacking,
 		Version:            t.Version,
 		Template:           t.Template,
 		Context:            t.Context,

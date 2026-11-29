@@ -5,6 +5,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -184,8 +185,8 @@ func (s *ServerStore) TemplateCreate(ctx context.Context, templateRequest *templ
 		}
 	}
 
-	hugePages := true
-	freePageReporting := fcInfo.HasFreePageReporting() && s.featureFlags.BoolFlag(ctx, featureflags.FreePageReportingFlag)
+	hugePages := !memorybacking.Ordinary()
+	freePageReporting := fcInfo.HasFreePageReporting() && (s.featureFlags.BoolFlag(ctx, featureflags.FreePageReportingFlag) || memorybacking.ReportFreePages())
 	freePageHinting := fcInfo.HasFreePageHinting() && featureflags.IsFreePageHintingEnabled(ctx, s.featureFlags)
 
 	childSpan.SetAttributes(

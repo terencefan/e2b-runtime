@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"strings"
 
 	"github.com/golang/protobuf/ptypes/empty"
@@ -84,7 +85,7 @@ func (n *Node) GetOrphanCandidates(ctx context.Context) ([]sandbox.NodeSandbox, 
 			ExecutionID: cmp.Or(sbx.GetExecutionId(), config.GetExecutionId()),
 			VCpu:        cmp.Or(sbx.GetVcpu(), config.GetVcpu()),
 			RamMB:       cmp.Or(sbx.GetRamMb(), config.GetRamMb()),
-			HugePages:   true,
+			HugePages:   !memorybacking.Ordinary(),
 			StartTime:   sbx.GetStartTime().AsTime(),
 			NodeID:      n.ID,
 			ClusterID:   n.ClusterID,

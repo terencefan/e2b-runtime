@@ -4,6 +4,7 @@ package server
 
 import (
 	"context"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"sync"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -122,7 +123,7 @@ func usesHugePages(sbx *sandbox.Sandbox) bool { return sbx.Config.HugePages }
 // was running at the pool read, as one that ended since may have returned
 // pages the read did not see.
 func (s *Server) admitHugePages(ctx context.Context, cfg *orchestrator.SandboxConfig) (func(), error) {
-	if s.hugePages == nil || !s.featureFlags.BoolFlag(ctx, featureflags.CreateHugePageAdmissionFlag) {
+	if memorybacking.Ordinary() || s.hugePages == nil || !s.featureFlags.BoolFlag(ctx, featureflags.CreateHugePageAdmissionFlag) {
 		return func() {}, nil
 	}
 

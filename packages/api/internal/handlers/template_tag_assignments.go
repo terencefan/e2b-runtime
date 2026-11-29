@@ -11,6 +11,7 @@ import (
 	"github.com/e2b-dev/infra/packages/db/queries"
 	"github.com/e2b-dev/infra/packages/shared/pkg/id"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/telemetry"
 )
 
@@ -44,7 +45,7 @@ func (a *APIStore) GetTemplatesTemplateIDTagsTagAssignments(c *gin.Context, temp
 
 	rows, err := a.sqlcDB.ListTemplateTagAssignmentsByTag(ctx, queries.ListTemplateTagAssignmentsByTagParams{
 		TemplateID:         templateID,
-		Tag:                normalizedTag,
+		Tag:                memorybacking.ScopedTemplateTag(normalizedTag),
 		CursorAssignedAt:   cursorTime,
 		CursorAssignmentID: cursorID,
 		LimitPlusOne:       limit + 1,

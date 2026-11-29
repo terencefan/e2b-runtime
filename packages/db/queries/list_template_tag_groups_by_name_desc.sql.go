@@ -21,19 +21,20 @@ WITH tag_window AS (
     FROM public.env_build_assignments eba
     JOIN public.env_builds eb ON eb.id = eba.build_id
     WHERE eba.env_id = $2::text
+      AND ($3::text IS NULL OR starts_with(eba.tag, $3::text))
       AND eb.status_group = 'ready'
       -- tags and search input are lowercased on write, so matching is case-insensitive
       AND (
-          $3::text = ''
-          OR strpos(eba.tag, $3::text) > 0
+          $4::text = ''
+          OR strpos(substr(eba.tag, length(COALESCE($3::text,''))+1), $4::text) > 0
       )
       AND (
-          $4::text IS NULL
-          OR eba.tag < $4::text
+          $5::text IS NULL
+          OR eba.tag < $5::text
       )
     GROUP BY eba.tag
     ORDER BY tag DESC
-    LIMIT $5::int
+    LIMIT $6::int
 ),
 ranked AS (
     SELECT
@@ -52,6 +53,7 @@ ranked AS (
     JOIN public.env_builds eb ON eb.id = eba.build_id
     JOIN tag_window tw ON tw.tag = eba.tag
     WHERE eba.env_id = $2::text
+      AND ($3::text IS NULL OR starts_with(eba.tag, $3::text))
       AND eb.status_group = 'ready'
 )
 SELECT
@@ -70,6 +72,7 @@ ORDER BY tag DESC, assignment_rank ASC
 type ListTemplateTagGroupsByNameDescParams struct {
 	AssignmentLimitPlusOne int32
 	TemplateID             string
+	TagPrefix              *string
 	Search                 string
 	CursorTag              *string
 	TagsLimitPlusOne       int32
@@ -89,6 +92,7 @@ func (q *Queries) ListTemplateTagGroupsByNameDesc(ctx context.Context, arg ListT
 	rows, err := q.db.Query(ctx, listTemplateTagGroupsByNameDesc,
 		arg.AssignmentLimitPlusOne,
 		arg.TemplateID,
+		arg.TagPrefix,
 		arg.Search,
 		arg.CursorTag,
 		arg.TagsLimitPlusOne,

@@ -32,11 +32,12 @@ WITH scored AS (
     FROM public.env_build_assignments eba
     JOIN public.env_builds eb ON eb.id = eba.build_id
     WHERE eba.env_id = $2::text
+      AND ($3::text IS NULL OR starts_with(eba.tag, $3::text))
       AND eb.status_group = 'ready'
       -- tags and search input are lowercased on write, so matching is case-insensitive
       AND (
-          $3::text = ''
-          OR strpos(eba.tag, $3::text) > 0
+          $4::text = ''
+          OR strpos(substr(eba.tag, length(COALESCE($3::text,''))+1), $4::text) > 0
       )
 ),
 tag_window AS (
@@ -44,15 +45,15 @@ tag_window AS (
     FROM scored
     WHERE assignment_rank = 1
       AND (
-          $4::timestamptz IS NULL
-          OR latest_assigned_at < $4::timestamptz
+          $5::timestamptz IS NULL
+          OR latest_assigned_at < $5::timestamptz
           OR (
-              latest_assigned_at = $4::timestamptz
-              AND tag > $5::text
+              latest_assigned_at = $5::timestamptz
+              AND tag > $6::text
           )
       )
     ORDER BY latest_assigned_at DESC, tag ASC
-    LIMIT $6::int
+    LIMIT $7::int
 )
 SELECT
     s.assignment_id,
@@ -71,6 +72,7 @@ ORDER BY s.latest_assigned_at DESC, s.tag ASC, s.assignment_rank ASC
 type ListTemplateTagGroupsByLatestDescParams struct {
 	AssignmentLimitPlusOne int32
 	TemplateID             string
+	TagPrefix              *string
 	Search                 string
 	CursorTime             *time.Time
 	CursorTag              *string
@@ -91,6 +93,7 @@ func (q *Queries) ListTemplateTagGroupsByLatestDesc(ctx context.Context, arg Lis
 	rows, err := q.db.Query(ctx, listTemplateTagGroupsByLatestDesc,
 		arg.AssignmentLimitPlusOne,
 		arg.TemplateID,
+		arg.TagPrefix,
 		arg.Search,
 		arg.CursorTime,
 		arg.CursorTag,

@@ -85,6 +85,8 @@ type Config struct {
 	// job type or node pool. Used when ServiceDiscoveryProvider is nomad or
 	// nomad+kubernetes.
 	NomadOrchestratorServiceNames []string `env:"NOMAD_ORCHESTRATOR_SERVICE_NAMES" envDefault:"orchestrator" envSeparator:","`
+	// An explicit list isolates builder discovery; unset preserves the allocation lister.
+	NomadTemplateBuilderServiceNames []string `env:"NOMAD_TEMPLATE_BUILDER_SERVICE_NAMES" envSeparator:","`
 
 	// NomadOrchestratorLegacyDiscoveryEnabled enables a node-pool-based
 	// discovery FALLBACK unioned with the service-based discovery above: all

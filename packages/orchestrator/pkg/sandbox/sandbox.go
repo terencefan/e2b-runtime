@@ -47,6 +47,7 @@ import (
 	"github.com/e2b-dev/infra/packages/shared/pkg/grpc/orchestrator"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
 	sbxlogger "github.com/e2b-dev/infra/packages/shared/pkg/logger/sandbox"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	catalog "github.com/e2b-dev/infra/packages/shared/pkg/sandbox-catalog"
 	"github.com/e2b-dev/infra/packages/shared/pkg/sandboxtypes"
 	"github.com/e2b-dev/infra/packages/shared/pkg/storage"
@@ -1953,6 +1954,9 @@ func (f *Factory) ResumeSandbox(
 		// trace runs first and last-cycle follows it (a barrier), keeping the
 		// large last-cycle fetch off the resume-critical path.
 		source := f.featureFlags.StringFlag(ctx, featureflags.ResumePrefetchSourceFlag, sandboxLDContext(runtime, config))
+		if memorybacking.DemandOnly() {
+			source = resumePrefetchOff
+		}
 		useInit, useLastCycle := selectResumePrefetch(source)
 
 		var initMapping *metadata.MemoryPrefetchMapping
@@ -3031,6 +3035,7 @@ func (s *Sandbox) Pause(
 	// metadata version when needed so the flag survives deserialize for snapshots
 	// taken from a V1 template.
 	m = m.MarkFilesystemOnly(pauseOpts.filesystemSnapshot)
+	m = m.WithMemoryBacking(s.Config.HugePages)
 	// Persist whether the rootfs was frozen so a later feature can safely decide
 	// this snapshot is one it may cold-boot / rewrite without journal repair.
 	m = m.MarkFsQuiesced(pauseOpts.filesystemSnapshot && frozen)

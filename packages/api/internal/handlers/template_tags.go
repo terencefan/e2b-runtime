@@ -16,6 +16,7 @@ import (
 	"github.com/e2b-dev/infra/packages/shared/pkg/ginutils"
 	"github.com/e2b-dev/infra/packages/shared/pkg/id"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/telemetry"
 )
 
@@ -66,6 +67,7 @@ func (a *APIStore) PostTemplatesTags(c *gin.Context) {
 		targetTagValue = *tag
 	}
 
+	targetTagValue = memorybacking.ScopedTemplateTag(targetTagValue)
 	aliasInfo, err := a.templateCache.ResolveAlias(ctx, identifier, team.Slug)
 	if err != nil {
 		apiErr := templatecache.ErrorToAPIError(err, identifier)
@@ -127,6 +129,9 @@ func (a *APIStore) PostTemplatesTags(c *gin.Context) {
 		return
 	}
 
+	for i, tag := range tags {
+		tags[i] = memorybacking.ScopedTemplateTag(tag)
+	}
 	// Create the tag assignments
 	for _, tag := range tags {
 		rows, err := client.CreateTemplateBuildAssignment(ctx, queries.CreateTemplateBuildAssignmentParams{
@@ -174,8 +179,14 @@ func (a *APIStore) PostTemplatesTags(c *gin.Context) {
 		logger.WithTeamID(team.ID.String()),
 	)
 
+	publicTags := make([]string, 0, len(tags))
+	for _, tag := range tags {
+		if visible, ok := memorybacking.VisibleTemplateTag(tag); ok {
+			publicTags = append(publicTags, visible)
+		}
+	}
 	c.JSON(http.StatusCreated, api.AssignedTemplateTags{
-		Tags:    tags,
+		Tags:    publicTags,
 		BuildID: buildID,
 	})
 }
@@ -208,7 +219,7 @@ func (a *APIStore) DeleteTemplatesTags(c *gin.Context) {
 	}
 
 	// Validate that no tag is the default tag
-	if slices.Contains(tags, id.DefaultTag) {
+	if slices.Contains(tags, id.DefaultTag) || slices.Contains(tags, memorybacking.ScopedTemplateTag(id.DefaultTag)) {
 		a.sendAPIStoreError(c, http.StatusBadRequest, fmt.Sprintf("Cannot delete the '%s' tag", id.DefaultTag))
 		telemetry.ReportError(ctx, "cannot delete default tag", nil)
 
@@ -266,6 +277,9 @@ func (a *APIStore) DeleteTemplatesTags(c *gin.Context) {
 		telemetry.WithTemplateID(aliasInfo.TemplateID),
 	)
 
+	for i, tag := range tags {
+		tags[i] = memorybacking.ScopedTemplateTag(tag)
+	}
 	// Delete the tag assignments
 	err = a.sqlcDB.DeleteTemplateTags(ctx, queries.DeleteTemplateTagsParams{
 		TemplateID: aliasInfo.TemplateID,
@@ -346,8 +360,12 @@ func (a *APIStore) GetTemplatesTemplateIDTags(c *gin.Context, templateID api.Tem
 
 	res := make([]api.TemplateTag, 0, len(tags))
 	for _, t := range tags {
+		visible, ok := memorybacking.VisibleTemplateTag(t.Tag)
+		if !ok {
+			continue
+		}
 		res = append(res, api.TemplateTag{
-			Tag:       t.Tag,
+			Tag:       visible,
 			BuildID:   t.BuildID,
 			CreatedAt: t.CreatedAt.Time,
 		})

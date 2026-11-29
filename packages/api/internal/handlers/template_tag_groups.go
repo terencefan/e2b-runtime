@@ -17,6 +17,7 @@ import (
 	"github.com/e2b-dev/infra/packages/db/queries"
 	"github.com/e2b-dev/infra/packages/shared/pkg/id"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/telemetry"
 )
 
@@ -57,6 +58,10 @@ func (a *APIStore) GetTemplatesTemplateIDTagsGroups(c *gin.Context, templateID a
 		return
 	}
 
+	if cursorTag != nil {
+		value := memorybacking.ScopedTemplateTag(*cursorTag)
+		cursorTag = &value
+	}
 	assignmentLimit := normalizeAssignmentsPerGroupLimit(params.AssignmentLimit)
 	tagsLimit := normalizeTagGroupsLimit(params.TagsLimit)
 
@@ -84,6 +89,11 @@ func (a *APIStore) GetTemplatesTemplateIDTagsGroups(c *gin.Context, templateID a
 		return
 	}
 
+	for i := range rows {
+		if visible, ok := memorybacking.VisibleTemplateTag(rows[i].Tag); ok {
+			rows[i].Tag = visible
+		}
+	}
 	groups, nextCursor := buildTagGroups(rows, sort, assignmentLimit, tagsLimit)
 
 	c.JSON(http.StatusOK, api.TemplateTagGroupsResponse{
@@ -103,7 +113,7 @@ func (a *APIStore) GetTemplatesTemplateIDTagsCount(c *gin.Context, templateID ap
 		return
 	}
 
-	total, err := a.sqlcDB.CountTemplateTags(ctx, templateID)
+	total, err := a.sqlcDB.CountTemplateTags(ctx, queries.CountTemplateTagsParams{TemplateID: templateID, TagPrefix: memorybacking.TemplateTagPrefix()})
 	if err != nil {
 		logger.L().Error(
 			ctx,
@@ -141,7 +151,7 @@ func (a *APIStore) GetTemplatesTemplateIDTagsExists(c *gin.Context, templateID a
 	normalizedTag := tags[0]
 	exists, err := a.sqlcDB.CheckReadyTemplateTagExists(ctx, queries.CheckReadyTemplateTagExistsParams{
 		TemplateID: templateID,
-		Tag:        normalizedTag,
+		Tag:        memorybacking.ScopedTemplateTag(normalizedTag),
 	})
 	if err != nil {
 		logger.L().Error(
@@ -212,6 +222,7 @@ func (a *APIStore) listTemplateTagGroups(
 	case tagGroupsSortLatestDesc:
 		rows, err := a.sqlcDB.ListTemplateTagGroupsByLatestDesc(ctx, queries.ListTemplateTagGroupsByLatestDescParams{
 			TemplateID:             templateID,
+			TagPrefix:              memorybacking.TemplateTagPrefix(),
 			Search:                 search,
 			CursorTime:             cursorTime,
 			CursorTag:              cursorTag,
@@ -239,6 +250,7 @@ func (a *APIStore) listTemplateTagGroups(
 	case tagGroupsSortLatestAsc:
 		rows, err := a.sqlcDB.ListTemplateTagGroupsByLatestAsc(ctx, queries.ListTemplateTagGroupsByLatestAscParams{
 			TemplateID:             templateID,
+			TagPrefix:              memorybacking.TemplateTagPrefix(),
 			Search:                 search,
 			CursorTime:             cursorTime,
 			CursorTag:              cursorTag,
@@ -266,6 +278,7 @@ func (a *APIStore) listTemplateTagGroups(
 	case tagGroupsSortNameAsc:
 		rows, err := a.sqlcDB.ListTemplateTagGroupsByNameAsc(ctx, queries.ListTemplateTagGroupsByNameAscParams{
 			TemplateID:             templateID,
+			TagPrefix:              memorybacking.TemplateTagPrefix(),
 			Search:                 search,
 			CursorTag:              cursorTag,
 			TagsLimitPlusOne:       tagsLimitPlusOne,
@@ -292,6 +305,7 @@ func (a *APIStore) listTemplateTagGroups(
 	case tagGroupsSortNameDesc:
 		rows, err := a.sqlcDB.ListTemplateTagGroupsByNameDesc(ctx, queries.ListTemplateTagGroupsByNameDescParams{
 			TemplateID:             templateID,
+			TagPrefix:              memorybacking.TemplateTagPrefix(),
 			Search:                 search,
 			CursorTag:              cursorTag,
 			TagsLimitPlusOne:       tagsLimitPlusOne,

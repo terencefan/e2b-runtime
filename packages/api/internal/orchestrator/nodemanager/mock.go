@@ -234,6 +234,7 @@ func WithMemoryTotalBytes(bytes uint64) TestOptions {
 func WithMemoryUsedBytes(bytes uint64) TestOptions {
 	return func(node *TestNode) {
 		node.metrics.MemoryUsedBytes = bytes
+		node.metrics.MemoryObservedUsedBytes = bytes
 	}
 }
 

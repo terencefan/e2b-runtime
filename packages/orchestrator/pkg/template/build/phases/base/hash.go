@@ -135,6 +135,12 @@ func baseLayerKey(indexVersion, provisionVersion, baseSource string, buildContex
 		keys = append(keys, "cmdline:"+fc.KernelArgs(buildContext.Config.CmdlineArgs).String())
 	}
 
+	// A reporting snapshot must contain the post-registration guest setup;
+	// earlier ordinary snapshots can carry the driver's default order9.
+	if !buildContext.Config.HugePages && buildContext.Config.FreePageReporting {
+		keys = append(keys, "ordinary-reporting:postregister-order0-v1")
+	}
+
 	// Contributes only when set, so builds without a template keep their cached layers.
 	// Keyed on the parsed settings, so two spellings of the flag share a key.
 	if buildContext.Config.CPUTemplate != nil && !buildContext.Config.CPUTemplate.IsEmpty() {

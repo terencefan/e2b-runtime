@@ -5,6 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/storage/header"
 )
 
@@ -35,8 +36,15 @@ type PrefetchBlockEntry struct {
 	AccessType AccessType
 }
 
+const prefetchChunkEntries = 1024
+
+// Ordinary 4KiB pages need one compact word, not a map allocation per page.
+// Low two bits encode access; the rest preserve exact first-access order.
+type prefetchChunk [prefetchChunkEntries]uint64
+
 type PrefetchTracker struct {
-	mu sync.RWMutex
+	compact map[uint64]*prefetchChunk
+	mu      sync.RWMutex
 
 	blockSize int64
 
@@ -54,7 +62,10 @@ func NewPrefetchTracker(blockSize int64) *PrefetchTracker {
 		blockEntries: make(map[uint64]PrefetchBlockEntry),
 		orderCounter: 1,
 	}
-	t.isTracking.Store(true)
+	if blockSize == 4096 && memorybacking.Ordinary() {
+		t.compact = make(map[uint64]*prefetchChunk)
+	}
+	t.isTracking.Store(!memorybacking.DemandOnly())
 
 	return t
 }
@@ -70,15 +81,38 @@ func (t *PrefetchTracker) Add(off int64, accessType AccessType) {
 
 	idx := uint64(header.BlockIdx(off, t.blockSize))
 
-	// Only add if not already tracked
-	if _, ok := t.blockEntries[idx]; !ok {
-		t.blockEntries[idx] = PrefetchBlockEntry{
-			Index:      idx,
-			Order:      t.orderCounter,
-			AccessType: accessType,
-		}
-		t.orderCounter++
+	if _, ok := t.blockEntries[idx]; ok {
+		return
 	}
+	if t.compact != nil {
+		key, slot := idx/prefetchChunkEntries, idx%prefetchChunkEntries
+		chunk := t.compact[key]
+		if chunk != nil && chunk[slot] != 0 {
+			return
+		}
+		var kind uint64
+		switch accessType {
+		case Read:
+			kind = 1
+		case Write:
+			kind = 2
+		case Prefetch:
+			kind = 3
+		}
+		if kind != 0 {
+			if chunk == nil {
+				chunk = new(prefetchChunk)
+				t.compact[key] = chunk
+			}
+			chunk[slot] = t.orderCounter<<2 | kind
+			t.orderCounter++
+			return
+		}
+	}
+	// Preserve arbitrary AccessType values in the original representation.
+	t.blockEntries[idx] = PrefetchBlockEntry{Index: idx, Order: t.orderCounter, AccessType: accessType}
+	t.orderCounter++
+
 }
 
 func (t *PrefetchTracker) PrefetchData() PrefetchData {
@@ -89,8 +123,26 @@ func (t *PrefetchTracker) PrefetchData() PrefetchData {
 	t.mu.RLock()
 	defer t.mu.RUnlock()
 
-	result := make(map[uint64]PrefetchBlockEntry, len(t.blockEntries))
+	result := make(map[uint64]PrefetchBlockEntry, int(t.orderCounter-1))
 	maps.Copy(result, t.blockEntries)
+	for key, chunk := range t.compact {
+		for slot, word := range chunk {
+			if word == 0 {
+				continue
+			}
+			var access AccessType
+			switch word & 3 {
+			case 1:
+				access = Read
+			case 2:
+				access = Write
+			case 3:
+				access = Prefetch
+			}
+			idx := key*prefetchChunkEntries + uint64(slot)
+			result[idx] = PrefetchBlockEntry{Index: idx, Order: word >> 2, AccessType: access}
+		}
+	}
 
 	return PrefetchData{
 		BlockEntries: result,
