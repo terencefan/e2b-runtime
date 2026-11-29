@@ -78,7 +78,7 @@ def host_memory():
             if (proc/'comm').read_text().strip()!='firecracker':continue
             txt=(proc/'smaps_rollup').read_text();pss+=int(re.search(r'^Pss:\s+(\d+)',txt,re.M)[1]);rss+=int(re.search(r'^Rss:\s+(\d+)',txt,re.M)[1]);count+=1
         except (FileNotFoundError,PermissionError,ProcessLookupError):pass
-    return {'meminfo':fields,'firecracker_count':count,'firecracker_pss_kib':pss,'firecracker_rss_kib':rss}
+    return {'kernel':{n:Path(path).read_text().strip() for n,path in [('ksm_run','/sys/kernel/mm/ksm/run'),('overcommit_memory','/proc/sys/vm/overcommit_memory')] if Path(path).exists()},'meminfo':fields,'firecracker_count':count,'firecracker_pss_kib':pss,'firecracker_rss_kib':rss}
 
 def create():
     return api('/sandboxes','POST',{'templateID':TEMPLATE,'timeout':1200,'allow_internet_access':False})
