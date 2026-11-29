@@ -135,7 +135,14 @@ try:
     time.sleep(5)
     first=live[0];before=json.loads(read_file(first,'/tmp/overcommit-workset.json'))
     code,obj=api('/sandboxes/'+first['sandboxID']+'/pause','POST',{'requireHealthyGuest':True});assert code==204,(code,obj.get('message'))
-    code,resumed=api('/sandboxes/'+first['sandboxID']+'/resume','POST',{'timeout':600});assert code==201,(code,resumed.get('message'))
+    # Deletion and pause deliberately keep conservative node accounting
+    # until the next real discovery sample. Wait only on capacity refusal.
+    for _ in range(30):
+        code,resumed=api('/sandboxes/'+first['sandboxID']+'/resume','POST',{'timeout':600})
+        if code==201:break
+        assert code==503 and resumed.get('error_code')=='sandbox_capacity_unavailable',(code,resumed.get('message'))
+        time.sleep(2)
+    else:raise TimeoutError('node capacity sample did not clear after releasing three guests')
     record('resume',inspect(resumed))
     for _ in range(180):
         after=json.loads(read_file(resumed,'/tmp/overcommit-workset.json'))
