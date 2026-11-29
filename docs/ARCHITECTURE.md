@@ -1601,8 +1601,9 @@ experiment), while ordinary backing pages become resident on access.
 
 The isolated API requires `E2B_MEMORY_BUDGET_MIB`, counting full template RAM plus
 in-flight requests under the node placement lock, at at most twice that physical
-sandbox budget. A missing budget refuses placement. Reported used memory at 75%
-of total physical RAM stops new admission independently of the declaration cap.
+sandbox budget. A missing budget refuses placement. Reported physical used memory stops new admission independently of the declaration
+cap. `E2B_MEMORY_PRESSURE_PERCENT` defaults to 75 and accepts 50–90; the native
+Pilot stress fixture uses 85. Invalid values refuse ordinary placement.
 This guard stops new work; it cannot guarantee memory to existing guests that
 all grow at once. The initial experiment uses a 12 GiB nested KVM VM with an
 8 GiB sandbox budget and four 4 GiB sandboxes, leaving physical headroom for the
@@ -1615,3 +1616,18 @@ pages to the host while keeping full boot RAM visible. Acceptance checks both
 VMM PSS and host MemAvailable after snapshot recovery and release. The fixture
 runs with swap and KSM disabled. Ordinary-pool admin metrics show the observed
 host sample; full declared memory remains a separate allocation counter.
+
+The full-density fixture under `experiments/pilot-memory-overcommit/stress/native`
+runs on the dedicated Pilot host, with its original empty Nomad workload drained
+and client stopped. It temporarily releases the original 456 GiB hugepage pool,
+then runs an isolated loopback-only API, database, registry and orchestrator.
+Its fixed target is 228 × 4 GiB guests against a 456 GiB budget: first create all
+228 empty guests, verify rejection of guest 229, then ramp real per-guest 2 GiB
+written and repeatedly verified working sets and hold all 228 for 30 minutes.
+A host monitor freezes owned test VMMs below 8 GiB available and invokes an
+independent rollback; a separate three-hour timer restores hugepages and starts
+the original Nomad client. Child VMM cgroups are not assumed to remain in the
+stack service cgroup. The original Nomad job and Kubernetes Service are preserved.
+The fixture also releases and regrows 32 live working sets without reducing
+4 GiB guest-visible memory. A checked-in target is not a completed test result;
+consult the dated evidence report for measured status.
