@@ -15,6 +15,7 @@ try:subprocess.run(['systemctl','stop',unit],timeout=150,check=False)
 except subprocess.TimeoutExpired:
  subprocess.run(['systemctl','kill','--kill-whom=all','--signal=KILL',unit],check=False)
  subprocess.run(['systemctl','stop',unit],timeout=30,check=False)
+subprocess.run(['/usr/bin/python3',str(w/'cleanup-network.py')],check=True)
 subprocess.run(['nft','delete','table','inet','e2b_native_pressure'],check=False,capture_output=True)
 current=int(Path('/proc/sys/vm/nr_hugepages').read_text())
 assert 0<=current<=233472,current

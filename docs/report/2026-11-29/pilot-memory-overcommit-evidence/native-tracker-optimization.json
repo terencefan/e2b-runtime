@@ -1,0 +1,16 @@
+{
+  "source_commit": "c22028d62527885d4bf57b2b9a8889a78c01784a",
+  "candidate_sha256": "e534202c94c7039bcc3e44b5d96b9dc1dfe2d86ff6bc822c80f0bb5c425294f2",
+  "tests": {
+    "compact_correctness": "passed 0.246s",
+    "block_race": "passed25.505s"
+  },
+  "two_gib_tracking_benchmark": {
+    "legacy_bytes_allocated": 100762680,
+    "compact_bytes_allocated": 4232456,
+    "legacy_ns": 198534168,
+    "compact_ns": 20849866,
+    "compact_tracking_words_bytes": 4194304
+  },
+  "original_heap_profile_top": "File: orchestrator-reporting\nBuild ID: 8b1df5bf591ec3b1ca47cf3f5ef6cc9407fe9dd7\nType: inuse_space\nTime: 2026-11-29 22:17:18 CST\nShowing nodes accounting for 8901.27MB, 97.60% of 9120.23MB total\nDropped 391 nodes (cum <= 45.60MB)\n      flat  flat%   sum%        cum   cum%\n 7519.93MB 82.45% 82.45%  7520.43MB 82.46%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/block.(*PrefetchTracker).Add\n  912.31MB 10.00% 92.46%   912.31MB 10.00%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/nbd.init.func2\n  237.09MB  2.60% 95.06%   237.09MB  2.60%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/fc.(*Process).startMetricsFIFOReader.func1\n   85.57MB  0.94% 95.99%    93.07MB  1.02%  github.com/e2b-dev/infra/packages/shared/pkg/featureflags.flattenContexts\n   77.80MB  0.85% 96.85%   356.51MB  3.91%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/uffd/userfaultfd.(*Userfaultfd).faultPage\n   50.05MB  0.55% 97.40%    50.05MB  0.55%  github.com/launchdarkly/go-sdk-common/v3/ldcontext.(*MultiBuilder).Add (inline)\n   17.52MB  0.19% 97.59%   235.19MB  2.58%  github.com/e2b-dev/infra/packages/shared/pkg/featureflags.mergeContexts\n       1MB 0.011% 97.60%  7896.56MB 86.58%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/uffd/userfaultfd.(*Userfaultfd).Serve.func3\n         0     0% 97.60%   278.71MB  3.06%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/build.(*File).ReadAt\n         0     0% 97.60%   276.71MB  3.03%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/build.(*File).readAt\n         0     0% 97.60%   912.31MB 10.00%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/nbd.(*DirectPathMount).Open.func2\n         0     0% 97.60%   912.31MB 10.00%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/nbd.(*Dispatch).Handle\n         0     0% 97.60%   278.71MB  3.06%  github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/template.(*Storage).ReadAt\n         0     0% 97.60%   264.20MB  2.90%  github.com/e2b-dev/infra/packages/shared/pkg/featureflags.(*Client).IntFlag\n         0     0% 97.60%   235.19MB  2.58%  github.com/e2b-dev/infra/packages/shared/pkg/featureflags.getFlag[go.shape.int]\n         0     0% 97.60%    81.06MB  0.89%  github.com/launchdarkly/go-sdk-common/v3/ldcontext.NewMulti\n         0     0% 97.60%  7897.06MB 86.59%  golang.org/x/sync/errgroup.(*Group).Go.func1\n         0     0% 97.60%   917.40MB 10.06%  sync.(*Pool).Get\n         0     0% 97.60%   912.81MB 10.01%  sync.(*WaitGroup).Go.func1\n"
+}
