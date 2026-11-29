@@ -16,6 +16,13 @@ def node_metrics():
     return rows[0]['metrics']
 
 try:
+    for _ in range(60):
+        try:
+            initial=node_metrics()
+            if initial['allocatedMemoryBytes']==0 and initial['memoryUsedBytes']>0:break
+        except AssertionError:pass
+        time.sleep(1)
+    else:raise TimeoutError('isolated node did not become idle and observable')
     code,first=create();assert code==201,(code,first.get('message'))
     RESULT['sandbox_ids'].append(first['sandboxID']);record('existing',inspect(first))
     fields={k:int(v) for k,v in re.findall(r'^(MemTotal|MemAvailable|MemFree|Buffers|Cached|SReclaimable):\s+(\d+)',Path('/proc/meminfo').read_text(),re.M)}
