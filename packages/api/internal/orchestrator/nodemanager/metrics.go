@@ -1,6 +1,7 @@
 package nodemanager
 
 import (
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"time"
 
 	"github.com/e2b-dev/infra/packages/api/internal/api"
@@ -180,9 +181,13 @@ func (n *Node) GetAPIMetric() api.NodeMetrics {
 		}
 	}
 
+	used := metrics.MemoryUsedBytes
+	if memorybacking.Ordinary() {
+		used = metrics.MemoryObservedUsedBytes
+	}
 	return api.NodeMetrics{
 		AllocatedMemoryBytes: metrics.MemoryAllocatedBytes,
-		MemoryUsedBytes:      metrics.MemoryUsedBytes,
+		MemoryUsedBytes:      used,
 		MemoryTotalBytes:     metrics.MemoryTotalBytes,
 		AllocatedCPU:         metrics.CpuAllocated,
 		CpuPercent:           metrics.CpuPercent,
