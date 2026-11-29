@@ -94,6 +94,10 @@ API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。bu
 
 源码 `be9d3b1a5` 修正为模板最终化期间通过 envd 严格设置并回读 order 0，失败拒绝构建；写入 envd.service 的 ExecStartPre 配置以覆盖后续冷启动。普通页报告模板单独轮换缓存键，避免取到未初始化的旧快照。第四轮据此重建模板并执行同一完整目标，目前尚未确认 228 箱稳态通过。
 
+第四轮的 228 箱均通过 order 0 启动校验，216 箱完成工作集，但最后一档之前物理可用 RAM 约 26.5 GiB，不足以再写 24 GiB 并保留 8 GiB。短暂等待正常 GC 后仍不足。外置压力缓存回收器对 216 箱执行有界 sync/drop-caches，应用数据及 PID 均保持，但没有带来足够实际余量；本轮记录 incomplete，随后经 API 删除全部 228 箱。回收器还记录了 12 个尚无工作集文件的 HTTP404，不能当作应用数据错误。
+
+第五轮降低宿主运行时开销而不降低应用工作集：`E2B_MEMORY_DEMAND_ONLY=true` 不预取且不保留可选访问 trace，dirty/removed 追踪与缺页读路径不变；ordinary NBD 暂存缓冲改为 64 KiB，大请求仍使用独立请求缓冲。真实 wire 测试覆盖跨缓冲的 96 KiB 和 4 MiB 写入及回读，ordinary 模式 NBD race 检查通过。宿主 orchestrator 设置 `GOGC=10`、`GOMEMLIMIT=2GiB`，外置缓存回收器停用。8 GiB 保护线、228 箱、456 GiB 预算及每箱 2 GiB 继续保持。所有旧测试箱清空后，独立自动恢复定时器重设为两小时；具体截止时间记录在本轮 scope。
+
 ## 建议
 
 验收结果应分别报告声明额度比例、实际驻留量、物理余量和性能。全机放量时重新确定可用物理预算，保留 OS、VMM、缓存和突发余量，不能直接以全部 MemTotal 为 sandbox 预算。共享库、旧模板跨 backing 恢复及 Production 升级不由这次隔离试点自动覆盖。
