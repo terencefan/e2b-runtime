@@ -1,4 +1,4 @@
-// Package memorybacking defines an opt-in policy for a dedicated anonymous-memory pool.
+// Package memorybacking defines an opt-in policy for a dedicated ordinary-page pool.
 // Never mix this process with a hugepage pool: its templates must be rebuilt.
 package memorybacking
 

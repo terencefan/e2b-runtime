@@ -10,6 +10,7 @@ modprobe nbd nbds_max=32 max_part=0
 modprobe tun
 sysctl -w vm.nr_hugepages=0 vm.max_map_count=1048576 net.ipv4.ip_forward=1 vm.unprivileged_userfaultfd=1
 [[ $(awk '$1=="HugePages_Total:"{print $2}' /proc/meminfo) -eq 0 ]]
+[[ $(awk '$1=="SwapTotal:"{print $2}' /proc/meminfo) -eq 0 ]]
 install -D -m 0755 firecracker fc-versions/v1.17-0.4.1/amd64/firecracker
 install -D -m 0644 vmlinux.bin fc-kernels/vmlinux-6.1.177_5008931/amd64/vmlinux.bin
 install -D -m 0755 busybox fc-busybox/1.36.1/amd64/busybox
