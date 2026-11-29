@@ -8,7 +8,8 @@ sha256sum --strict -c SHA256SUMS
 mkdir -p logs pgroot redisroot storage/{templates,build-cache} orchester/{build,build-templates,sandbox,template} sandboxes
 modprobe nbd nbds_max=256 max_part=0
 modprobe tun
-sysctl -w vm.nr_hugepages=0 vm.max_map_count=1048576 net.ipv4.ip_forward=1 vm.unprivileged_userfaultfd=1
+[[ $(cat /proc/sys/net/ipv4/ip_forward) -eq 1 ]]
+[[ $(cat /proc/sys/vm/nr_hugepages) -eq 0 ]]
 [[ $(awk '$1=="HugePages_Total:"{print $2}' /proc/meminfo) -eq 0 ]]
 [[ $(awk '$1=="SwapTotal:"{print $2}' /proc/meminfo) -eq 0 ]]
 [[ $(cat /sys/module/nbd/parameters/nbds_max) -ge 256 ]]
