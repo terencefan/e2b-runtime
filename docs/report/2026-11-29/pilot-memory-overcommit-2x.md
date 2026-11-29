@@ -88,6 +88,12 @@ API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。bu
 
 第三轮使用源码 `ad16e4cec` 的新构建：在模板 kernel cmdline 设置 `page_reporting.page_reporting_order=0`，并启用 `E2B_MEMORY_TRIM_GUEST_CACHE=true` 复用有界 pre-pause sync/drop-caches，形成可复用的新模板。模板 server、Firecracker、memorybacking 全量相关测试已通过。压测程序新增逐箱核对报告参数为 0；本轮不执行额外运行时缓存清理或改参，仍需完成 228 箱和 30 分钟验证。
 
+第三轮在首批 8 箱启动校验发现 order 仍为 9，程序立即失败并删除 8 箱。`/proc/cmdline` 确认参数已传递；[Linux 6.1 page_reporting.c](https://raw.githubusercontent.com/torvalds/linux/v6.1/mm/page_reporting.c) 的设备注册代码会重设全局报告阶数，因此只在 kernel cmdline 写 0 不够。
+
+独立碎片回收探针先写满 256 MiB，再释放交错的 4 KiB 页，保留 128 MiB 持续校验。默认 order 9 下 VMM PSS 为 343,500 KiB；驱动初始化后设置 order 0 并等待后，PSS 降到 207,708 KiB，实归还 135,792 KiB，保留数据与进程校验通过。
+
+源码 `be9d3b1a5` 修正为模板最终化期间通过 envd 严格设置并回读 order 0，失败拒绝构建；写入 envd.service 的 ExecStartPre 配置以覆盖后续冷启动。普通页报告模板单独轮换缓存键，避免取到未初始化的旧快照。第四轮据此重建模板并执行同一完整目标，目前尚未确认 228 箱稳态通过。
+
 ## 建议
 
 验收结果应分别报告声明额度比例、实际驻留量、物理余量和性能。全机放量时重新确定可用物理预算，保留 OS、VMM、缓存和突发余量，不能直接以全部 MemTotal 为 sandbox 预算。共享库、旧模板跨 backing 恢复及 Production 升级不由这次隔离试点自动覆盖。
