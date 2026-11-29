@@ -2,6 +2,7 @@ package placement
 
 import (
 	"context"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 
 	"github.com/google/uuid"
 
@@ -51,6 +52,27 @@ func NodeSatisfiesMemory(node *nodemanager.Node, resources nodemanager.SandboxRe
 // unbounded: non-empty when the hugepage limit applies to the request but the
 // node's metrics report no ceiling, so the check could not run; "" otherwise.
 func MemoryAdmission(node *nodemanager.Node, resources nodemanager.SandboxResources, memory MemoryRequirement) (bool, string) {
+	// Dedicated ordinary-page pool: count full guest-visible RAM, including
+	// in-flight placement under the existing node lock. No nominal-RAM charge
+	// against resident pressure: that would make overcommit impossible.
+	if memorybacking.Ordinary() {
+		budget := memorybacking.BudgetBytes()
+		metrics := node.Metrics()
+		if budget == 0 || budget > metrics.MemoryTotalBytes || resources.HugePages {
+			return false, ""
+		}
+		requested := uint64(units.MBToBytes(resources.MiBMemory))
+		for _, r := range node.PlacementMetrics.InProgress() {
+			requested += uint64(units.MBToBytes(r.MiBMemory))
+		}
+		if metrics.MemoryAllocatedBytes > 2*budget || requested > 2*budget-metrics.MemoryAllocatedBytes {
+			return false, ""
+		}
+		// Keep a quarter of total physical memory outside observed usage on
+		// this isolated pilot. This is a pressure guard, not an RSS guarantee.
+		return metrics.MemoryUsedBytes < metrics.MemoryTotalBytes*3/4, ""
+	}
+
 	checkLimit := memory.Limit > 0
 	checkOvercommit := memory.MaxOvercommit > 0
 	if !checkLimit && !checkOvercommit {

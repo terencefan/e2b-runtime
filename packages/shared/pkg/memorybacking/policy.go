@@ -1,0 +1,20 @@
+// Package memorybacking defines an opt-in policy for a dedicated anonymous-memory pool.
+// Never mix this process with a hugepage pool: its templates must be rebuilt.
+package memorybacking
+
+import (
+	"os"
+	"strconv"
+)
+
+func Ordinary() bool { return os.Getenv("E2B_MEMORY_BACKING") == "ordinary" }
+
+// BudgetBytes is the physical sandbox budget, excluding host/runtime headroom.
+// An invalid opt-in budget is zero, so placement fails closed.
+func BudgetBytes() uint64 {
+	n, err := strconv.ParseUint(os.Getenv("E2B_MEMORY_BUDGET_MIB"), 10, 40)
+	if err != nil {
+		return 0
+	}
+	return n * 1024 * 1024
+}

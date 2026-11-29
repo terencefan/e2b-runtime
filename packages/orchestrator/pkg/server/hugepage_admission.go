@@ -4,6 +4,7 @@ package server
 
 import (
 	"context"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"sync"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -133,7 +134,7 @@ func (s *Server) admitHugePages(ctx context.Context, cfg *orchestrator.SandboxCo
 
 // admitHugePagesMB is admitHugePages for mb MiB of guest memory.
 func (s *Server) admitHugePagesMB(ctx context.Context, sandboxID string, mb int64) (func(), error) {
-	if s.hugePages == nil || !s.featureFlags.BoolFlag(ctx, featureflags.CreateHugePageAdmissionFlag) {
+	if memorybacking.Ordinary() || s.hugePages == nil || !s.featureFlags.BoolFlag(ctx, featureflags.CreateHugePageAdmissionFlag) {
 		return func() {}, nil
 	}
 

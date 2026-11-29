@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"io/fs"
 	"maps"
 	"net/http"
@@ -647,7 +648,7 @@ func sandboxConfigOf(api *orchestrator.SandboxConfig, firecracker fc.Config) (*s
 		RamMB:             api.GetRamMb(),
 		MemoryMB:          api.GetMemoryMb(),
 		TotalDiskSizeMB:   api.GetTotalDiskSizeMb(),
-		HugePages:         true,
+		HugePages:         !memorybacking.Ordinary(),
 
 		Network: proto.CloneOf(api.GetNetwork()),
 

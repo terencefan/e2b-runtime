@@ -1589,3 +1589,22 @@ mount inside the private mount worker. Other images retain overlay/rsync
 materialization. This avoids interpreting embedded Docker whiteout devices as
 control entries of the importer's own overlay mount. Neither path suppresses
 copy or cleanup failures. The staged files follow the build directory lifecycle.
+
+### Dedicated Pilot ordinary-page overcommit experiment
+
+A process with `E2B_MEMORY_BACKING=ordinary` builds and serves only ordinary-page
+Pilot templates. It must use an isolated API, builder, storage, database and
+orchestrator; the production hugepage pools keep the default behavior. Rebuild
+templates in this pool rather than restoring a hugepage template with a changed
+backing policy. Guest-visible RAM stays at the template size (4 GiB in this
+experiment), while ordinary backing pages become resident on access.
+
+The isolated API requires `E2B_MEMORY_BUDGET_MIB`, counting full template RAM plus
+in-flight requests under the node placement lock, at at most twice that physical
+sandbox budget. A missing budget refuses placement. Reported used memory at 75%
+of total physical RAM stops new admission independently of the declaration cap.
+This guard stops new work; it cannot guarantee memory to existing guests that
+all grow at once. The initial experiment uses a 12 GiB nested KVM VM with an
+8 GiB sandbox budget and four 4 GiB sandboxes, leaving physical headroom for the
+OS and runtime. Host cgroup isolation bounds the experiment. This mode is not a
+production release or evidence that 228 full-size guests have been tested.
