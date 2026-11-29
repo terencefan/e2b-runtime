@@ -43,3 +43,7 @@ func TestLegacyDerivedOrdinaryBackingSurvivesDecoder(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, decoded.ValidateMemoryBacking(true))
 }
+
+func TestLegacyHugepageMetadataVersionIsUnchanged(t *testing.T) {
+	require.Equal(t, uint64(DeprecatedVersion), (Template{Version: DeprecatedVersion}).WithMemoryBacking(true).Version)
+}
