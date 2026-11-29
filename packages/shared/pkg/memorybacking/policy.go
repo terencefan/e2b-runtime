@@ -36,3 +36,7 @@ func PressurePercent() uint64 {
 	}
 	return n
 }
+
+// TrimGuestCache opts the isolated pool into the existing pre-pause guest
+// sync/drop-caches chain, including snapshots used to build fresh templates.
+func TrimGuestCache() bool { return Ordinary() && os.Getenv("E2B_MEMORY_TRIM_GUEST_CACHE") == "true" }

@@ -21,3 +21,19 @@ func TestReportingIsConfinedToTheOrdinaryPool(t *testing.T) {
 		t.Fatal("invalid physical budget must fail closed")
 	}
 }
+
+func TestTrimGuestCacheIsOptIn(t *testing.T) {
+	t.Setenv("E2B_MEMORY_BACKING", "")
+	t.Setenv("E2B_MEMORY_TRIM_GUEST_CACHE", "true")
+	if TrimGuestCache() {
+		t.Fatal("legacy backing must not trim caches")
+	}
+	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
+	if !TrimGuestCache() {
+		t.Fatal("ordinary opt-in missing")
+	}
+	t.Setenv("E2B_MEMORY_TRIM_GUEST_CACHE", "false")
+	if TrimGuestCache() {
+		t.Fatal("cache trimming must remain optional")
+	}
+}

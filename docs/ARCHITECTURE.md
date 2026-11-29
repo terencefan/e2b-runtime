@@ -1646,3 +1646,13 @@ file/slab caches through the existing free-page reporting device, preserving
 from tracking compaction: a result using this step is a cache-reclaimed test
 configuration, not evidence that the untrimmed pool has the same density.
 This fixture step does not implement a production cache reclamation controller.
+
+Fresh ordinary-page reporting templates pin
+`page_reporting.page_reporting_order=0` before the guest balloon driver starts,
+matching 4 KiB host backing rather than the guest's default order9 (2 MiB).
+The isolated fixture also opts into `E2B_MEMORY_TRIM_GUEST_CACHE=true`, reusing
+the existing bounded pre-pause sync/drop-caches chain to prepare template and
+checkpoint snapshots. This clears reclaimable cache, not the application's
+working set, and leaves guest boot RAM unchanged. Legacy pools do not inherit
+these opt-in reclaim changes. Runtime-only sysfs tuning is not treated as proof
+that the balloon device changed its selected report order; rebuild templates.

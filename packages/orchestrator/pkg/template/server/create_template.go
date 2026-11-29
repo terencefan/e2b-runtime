@@ -236,6 +236,7 @@ func (s *ServerStore) TemplateCreate(ctx context.Context, templateRequest *templ
 	hugePages := !memorybacking.Ordinary()
 	freePageReporting := fcInfo.HasFreePageReporting() && (s.featureFlags.BoolFlag(ctx, featureflags.FreePageReportingFlag) || memorybacking.ReportFreePages())
 	freePageHinting := fcInfo.HasFreePageHinting() && featureflags.IsFreePageHintingEnabled(ctx, s.featureFlags)
+	cmdlineArgs = ordinaryReportingKernelArgs(cmdlineArgs, freePageReporting)
 
 	childSpan.SetAttributes(
 		telemetry.WithTemplateID(cfg.GetTemplateID()),
