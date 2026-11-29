@@ -1592,67 +1592,51 @@ copy or cleanup failures. The staged files follow the build directory lifecycle.
 
 ### Dedicated Pilot ordinary-page overcommit experiment
 
-A process with `E2B_MEMORY_BACKING=ordinary` builds and serves only ordinary-page
-Pilot templates. It must use an isolated API, builder, storage, database and
-orchestrator; the production hugepage pools keep the default behavior. Rebuild
-templates in this pool rather than restoring a hugepage template with a changed
-backing policy. Guest-visible RAM stays at the template size (4 GiB in this
-experiment), while ordinary backing pages become resident on access.
+`E2B_MEMORY_BACKING=ordinary` builds and serves a separate ordinary-page pool.
+Rebuild its templates from images; legacy hugepage templates are not migrated by
+changing this flag. Boot RAM remains fixed at the template size (4 GiB here).
+API, builder, database, storage and runtime are isolated from production.
 
-The isolated API requires `E2B_MEMORY_BUDGET_MIB`, counting full template RAM plus
-in-flight requests under the node placement lock, at at most twice that physical
-sandbox budget. A missing budget refuses placement. Reported physical used memory stops new admission independently of the declaration
-cap. `E2B_MEMORY_PRESSURE_PERCENT` defaults to 75 and accepts 50–90; the native
-Pilot stress fixture uses 85. Invalid values refuse ordinary placement.
-This guard stops new work; it cannot guarantee memory to existing guests that
-all grow at once. The initial experiment uses a 12 GiB nested KVM VM with an
-8 GiB sandbox budget and four 4 GiB sandboxes, leaving physical headroom for the
-OS and runtime. Host cgroup isolation bounds the experiment. This mode is not a
-production release or evidence that 228 full-size guests have been tested.
+The API requires `E2B_MEMORY_BUDGET_MIB`. Full declarations and in-flight requests
+share the placement lock and may total at most twice that physical sandbox
+budget. Observed physical usage is separate from optimistic allocation counters.
+Missing/invalid budgets fail closed. `E2B_MEMORY_PRESSURE_PERCENT` defaults to75,
+accepts50–90 and rejects invalid values. It gates new placements, not future
+memory growth by existing guests. The native fixture uses85,256 instance slots
+and an isolated512-sandbox team quota, so count limits do not mask memory limits.
 
-`E2B_MEMORY_REPORT_FREE_PAGES=true` installs a zero-MiB balloon with free-page
-reporting in freshly built ordinary-page templates. This returns free guest
-pages to the host while keeping full boot RAM visible. Acceptance checks both
-VMM PSS and host MemAvailable after snapshot recovery and release. The fixture
-runs with swap and KSM disabled. Ordinary-pool admin metrics show the observed
-host sample; full declared memory remains a separate allocation counter.
+`E2B_MEMORY_REPORT_FREE_PAGES=true` enables zero-MiB balloon reporting without
+shrinking guest-visible RAM. Linux6.1 overwrites the boot-time reporting order
+when its device registers. Finalization therefore strictly configures order0
+(4KiB) through envd after the driver is ready, and installs an envd.service
+pre-start drop-in for cold boots. Failure rejects the template build. A separate
+ordinary reporting cache key prevents reuse of snapshots missing this setup.
+The stress fixture also enables `E2B_MEMORY_TRIM_GUEST_CACHE=true`, reusing the
+bounded pre-pause sync/drop-caches chain for template/checkpoint snapshots.
+Application mmap data stays intact; cache reclaim can change later file I/O.
 
-The full-density fixture under `experiments/pilot-memory-overcommit/stress/native`
-runs on the dedicated Pilot host, with its original empty Nomad workload drained
-and client stopped. It temporarily releases the original 456 GiB hugepage pool,
-then runs an isolated loopback-only API, database, registry and orchestrator.
-Its fixed target is 228 × 4 GiB guests against a 456 GiB budget: first create all
-228 empty guests, verify rejection of guest 229, then ramp real per-guest 2 GiB
-written and repeatedly verified working sets and hold all 228 for 30 minutes.
-A host monitor freezes owned test VMMs below 8 GiB available and invokes an
-independent rollback; a separate three-hour timer restores hugepages and starts
-the original Nomad client. Child VMM cgroups are not assumed to remain in the
-stack service cgroup. The original Nomad job and Kubernetes Service are preserved.
-The fixture also releases and regrows 32 live working sets without reducing
-4 GiB guest-visible memory. A checked-in target is not a completed test result;
-consult the dated evidence report for measured status.
+Ordinary4KiB prefetch tracking uses sparse1024-entry chunks of64-bit words,
+preserving exact first-access order and access kind. Unknown access kinds use
+the original map fallback. A sequential2GiB working set needs4MiB of words;
+the public prefetch map is materialized for snapshot export. Hugepage pools keep
+their previous representation. Tests compare sparse, duplicate and extension
+accesses and cover the full block package under the race detector.
 
-Ordinary 4 KiB pools encode prefetch metadata in sparse 1024-entry chunks of
-64-bit words (first-access order plus access kind), instead of a Go map entry
-per page. This preserves exact PrefetchData values and arbitrary access kinds;
-unknown kinds use the existing map fallback. Hugepage pools retain their original
-representation. A 2 GiB sequential working set needs 4 MiB of tracking words,
-with the public prefetch map materialized only when requested for a snapshot.
+The initial12GiB nested fixture validated four4GiB guests against an8GiB budget,
+real2GiB working sets, quota refusal, checkpoint recovery, physical reclamation
+and pressure admission. It is not evidence of full-host density. The native
+fixture in `experiments/pilot-memory-overcommit/stress/native` targets228×4GiB
+against456GiB budget, verifies rejection of guest229, ramps each guest to a real
+2GiB written/verified working set, then holds all228 for30minutes. It releases
+and regrows32 live working sets afterward. Swap and KSM remain disabled.
 
-The native stress fixture also exposes `reclaim-guest-cache.py`, an explicit
-one-time guest `sync` and `drop_caches` step. This releases reclaimable guest
-file/slab caches through the existing free-page reporting device, preserving
-4 GiB boot RAM and the entire 2 GiB mmap working set. It is recorded separately
-from tracking compaction: a result using this step is a cache-reclaimed test
-configuration, not evidence that the untrimmed pool has the same density.
-This fixture step does not implement a production cache reclamation controller.
+Native testing drains the dedicated Pilot and stops its Nomad client while
+preserving the original job and Kubernetes Service. It temporarily releases the
+456GiB hugepage reservation. Private test ports accept loopback traffic only.
+A host monitor freezes owned test VMMs below8GiB available and invokes rollback;
+an independent timer also restores the original hugepage pool and Nomad client.
+Cleanup removes only dedicated-Pilot E2B slot resources while no VMM or Nomad
+client is running. Child VMMs are not assumed to remain in the stack cgroup.
 
-Fresh ordinary-page reporting templates pin
-`page_reporting.page_reporting_order=0` before the guest balloon driver starts,
-matching 4 KiB host backing rather than the guest's default order9 (2 MiB).
-The isolated fixture also opts into `E2B_MEMORY_TRIM_GUEST_CACHE=true`, reusing
-the existing bounded pre-pause sync/drop-caches chain to prepare template and
-checkpoint snapshots. This clears reclaimable cache, not the application's
-working set, and leaves guest boot RAM unchanged. Legacy pools do not inherit
-these opt-in reclaim changes. Runtime-only sysfs tuning is not treated as proof
-that the balloon device changed its selected report order; rebuild templates.
+This mode is experimental. A checked-in target is not a completed result;
+consult `docs/report/2026-11-29/pilot-memory-overcommit-2x.md` and its receipts.

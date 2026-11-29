@@ -317,6 +317,11 @@ func (ppb *PostProcessingBuilder) postProcessingFn(userLogger logger.Logger) lay
 				return
 			}
 
+			if err := sbx.ConfigureOrdinaryPageReporting(ctx); err != nil {
+				e = phases.NewPhaseBuildError(ppb.Metadata(), err)
+				return
+			}
+
 			// Pack the CA cert bundle as the build's final guest step — after the
 			// configuration script, start_cmd, and ready_cmd have all run — so the
 			// tar that envd.service seeds the boot-time cert tmpfs from reflects the
