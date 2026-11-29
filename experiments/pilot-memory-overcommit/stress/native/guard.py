@@ -10,6 +10,7 @@ while True:
   for p in Path('/proc').iterdir():
    if not p.name.isdigit():continue
    try:
+    if (p/'comm').read_text().strip()!='firecracker':continue
     args=(p/'cmdline').read_bytes()
     if b'/opt/e2b-pilot-native-pressure/' in args and b'--api-sock' in args:os.kill(int(p.name),signal.SIGSTOP);stopped.append(int(p.name))
    except (FileNotFoundError,ProcessLookupError,PermissionError):pass

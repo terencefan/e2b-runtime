@@ -8,6 +8,7 @@ assert scope['target_count']==228 and scope['sandbox_budget_gib']==456 and scope
 for d in Path('/proc').iterdir():
  if not d.name.isdigit():continue
  try:
+  if (d/'comm').read_text().strip()!='firecracker':continue
   args=(d/'cmdline').read_bytes()
   if b'/opt/e2b-pilot-native-pressure/' in args and b'--api-sock' in args:os.kill(int(d.name),signal.SIGKILL)
  except (FileNotFoundError,ProcessLookupError,PermissionError):pass
@@ -15,7 +16,11 @@ try:subprocess.run(['systemctl','stop',unit],timeout=150,check=False)
 except subprocess.TimeoutExpired:
  subprocess.run(['systemctl','kill','--kill-whom=all','--signal=KILL',unit],check=False)
  subprocess.run(['systemctl','stop',unit],timeout=30,check=False)
-subprocess.run(['/usr/bin/python3',str(w/'cleanup-network.py')],check=True)
+if subprocess.run(['systemctl','is-active','--quiet','nomad-client']).returncode != 0:
+ subprocess.run(['/usr/bin/python3',str(w/'cleanup-network.py')],check=True)
+else:
+ # Before the experiment stopped Nomad, leave its idle slot pool intact.
+ assert int(Path('/proc/sys/vm/nr_hugepages').read_text())==scope['original_hugepages']
 subprocess.run(['nft','delete','table','inet','e2b_native_pressure'],check=False,capture_output=True)
 current=int(Path('/proc/sys/vm/nr_hugepages').read_text())
 assert 0<=current<=233472,current
