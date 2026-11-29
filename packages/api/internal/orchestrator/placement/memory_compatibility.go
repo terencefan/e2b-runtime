@@ -68,9 +68,10 @@ func MemoryAdmission(node *nodemanager.Node, resources nodemanager.SandboxResour
 		if metrics.MemoryAllocatedBytes > 2*budget || requested > 2*budget-metrics.MemoryAllocatedBytes {
 			return false, ""
 		}
-		// Keep a quarter of total physical memory outside observed usage on
-		// this isolated pilot. This is a pressure guard, not an RSS guarantee.
-		return metrics.MemoryObservedUsedBytes > 0 && metrics.MemoryObservedUsedBytes < metrics.MemoryTotalBytes*3/4, ""
+		// Bound observed physical pressure independently of declared RAM.
+		// This stops admission; it cannot guarantee every guest its full RAM.
+		percent := memorybacking.PressurePercent()
+		return percent > 0 && metrics.MemoryObservedUsedBytes > 0 && metrics.MemoryObservedUsedBytes < metrics.MemoryTotalBytes/100*percent, ""
 	}
 
 	checkLimit := memory.Limit > 0

@@ -38,3 +38,15 @@ func TestOrdinaryPoolUsesObservedPressureNotOptimisticDeclarations(t *testing.T)
 	require.Equal(t, gib, node.Metrics().MemoryObservedUsedBytes)
 	require.False(t, NodeSatisfiesMemory(node, r, MemoryRequirement{}))
 }
+
+func TestOrdinaryPressureOverrideIsBounded(t *testing.T) {
+	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
+	t.Setenv("E2B_MEMORY_BUDGET_MIB", "8192")
+	t.Setenv("E2B_MEMORY_PRESSURE_PERCENT", "85")
+	const gib = uint64(1 << 30)
+	n := nodemanager.NewTestNode("pilot", api.NodeStatusReady, 0, 8, nodemanager.WithMemoryTotalBytes(12*gib), nodemanager.WithMemoryUsedBytes(10*gib))
+	r := nodemanager.SandboxResources{MiBMemory: 4096}
+	require.True(t, NodeSatisfiesMemory(n, r, MemoryRequirement{}))
+	t.Setenv("E2B_MEMORY_PRESSURE_PERCENT", "95")
+	require.False(t, NodeSatisfiesMemory(n, r, MemoryRequirement{}))
+}

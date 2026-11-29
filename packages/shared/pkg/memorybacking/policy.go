@@ -22,3 +22,17 @@ func BudgetBytes() uint64 {
 // ReportFreePages opts the isolated pool into guest-to-host reclamation.
 // It requires a freshly rebuilt template carrying the balloon device state.
 func ReportFreePages() bool { return Ordinary() && os.Getenv("E2B_MEMORY_REPORT_FREE_PAGES") == "true" }
+
+// PressurePercent bounds the dedicated pool's observed host utilization.
+// Invalid overrides fail closed. The default remains 75 percent.
+func PressurePercent() uint64 {
+	s := os.Getenv("E2B_MEMORY_PRESSURE_PERCENT")
+	if s == "" {
+		return 75
+	}
+	n, err := strconv.ParseUint(s, 10, 8)
+	if err != nil || n < 50 || n > 90 {
+		return 0
+	}
+	return n
+}
