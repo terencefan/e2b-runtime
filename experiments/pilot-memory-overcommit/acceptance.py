@@ -7,7 +7,8 @@ WORK = Path('/opt/e2b-memory-pilot')
 KEY = (WORK/'team.key').read_text().strip()
 RESULT = {'status':'running','checks':{},'sandbox_ids':[]}
 RECEIPT = WORK/'overcommit-acceptance.json'
-TEMPLATE = 'ordinary-4g-2x-' + str(int(time.time()))
+PREVIOUS = json.loads(RECEIPT.read_text()) if os.getenv('PILOT_REUSE_ORDINARY') and RECEIPT.exists() else {}
+TEMPLATE = PREVIOUS.get('checks',{}).get('template',{}).get('name') or 'ordinary-4g-2x-' + str(int(time.time()))
 
 def record(name, value):
     RESULT['checks'][name]=value
@@ -82,17 +83,20 @@ def delete(sandbox):
 
 try:
     record('baseline',host_memory())
-    code,obj=api('/v3/templates','POST',{'name':TEMPLATE,'cpuCount':2,'memoryMB':4096});assert code in (201,202),(code,obj)
-    tid,bid=obj['templateID'],obj['buildID'];record('template',{'name':TEMPLATE,'template_id':tid,'build_id':bid})
-    idx=json.loads((WORK/'provisioned-oci/index.json').read_text())
-    image='127.0.0.1:5101/base@'+idx['manifests'][0]['digest']
-    code,obj=api('/v2/templates/'+tid+'/builds/'+bid,'POST',{'fromImage':image,'steps':[]});assert code==202,(code,obj)
-    for _ in range(360):
-        code,obj=api('/templates/'+tid+'/builds/'+bid+'/status?limit=0');assert code==200,code
-        if obj['status']=='ready':break
-        assert obj['status'] not in ('error','failed'),obj.get('reason')
-        time.sleep(2)
-    else:raise TimeoutError('template build timeout')
+    if PREVIOUS.get('checks',{}).get('build_ready'):
+        record('template',PREVIOUS['checks']['template'])
+    else:
+        code,obj=api('/v3/templates','POST',{'name':TEMPLATE,'cpuCount':2,'memoryMB':4096});assert code in (201,202),(code,obj)
+        tid,bid=obj['templateID'],obj['buildID'];record('template',{'name':TEMPLATE,'template_id':tid,'build_id':bid})
+        idx=json.loads((WORK/'provisioned-oci/index.json').read_text())
+        image='127.0.0.1:5101/base@'+idx['manifests'][0]['digest']
+        code,obj=api('/v2/templates/'+tid+'/builds/'+bid,'POST',{'fromImage':image,'steps':[]});assert code==202,(code,obj)
+        for _ in range(360):
+            code,obj=api('/templates/'+tid+'/builds/'+bid+'/status?limit=0');assert code==200,code
+            if obj['status']=='ready':break
+            assert obj['status'] not in ('error','failed'),obj.get('reason')
+            time.sleep(2)
+        else:raise TimeoutError('template build timeout')
     record('build_ready',True)
     live=[]
     for i in range(4):
