@@ -108,8 +108,8 @@ try:
     if code==201:RESULT['sandbox_ids'].append(obj['sandboxID'])
     record('fifth_refusal',{'http':code,'error_code':obj.get('error_code'),'message':obj.get('message')})
     assert code==503 and obj.get('error_code')=='sandbox_capacity_unavailable',(code,obj.get('message'))
-    for s in live:start_worker(s)
-    for _ in range(90):
+    record('workers_started',[{'sandbox_id':s['sandboxID'],'pid':start_worker(s)} for s in live])
+    for _ in range(300):
         results=[]
         try:
             for s in live:
