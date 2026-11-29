@@ -1,0 +1,1493 @@
+{
+  "overcommit-acceptance.json": {
+    "status": "failed",
+    "checks": {
+      "target": {
+        "count": 228,
+        "guest_mib": 4096,
+        "working_set_mib": 2048,
+        "budget_gib": 456,
+        "hold_seconds": 1800
+      },
+      "baseline": {
+        "kernel": {
+          "ksm_run": "0",
+          "overcommit_memory": "0"
+        },
+        "meminfo": {
+          "MemTotal": "528189256",
+          "MemAvailable": "517875788",
+          "SwapTotal": "0",
+          "SwapFree": "0",
+          "Shmem": "82432",
+          "HugePages_Total": "0",
+          "HugePages_Rsvd": "0"
+        },
+        "firecracker_count": 0,
+        "firecracker_pss_kib": 0,
+        "firecracker_rss_kib": 0
+      },
+      "template": {
+        "name": "ordinary-4g-2x-1795964090",
+        "template_id": "73vplmwvw6kcnujsmj5l",
+        "build_id": "12973e89-f78c-414b-87e3-70f6308798d9"
+      }
+    },
+    "sandbox_ids": [
+      "i6sevwoo2f5dsbsefdvl9",
+      "isyxzrok09mdcn52b20yw",
+      "ixxuwd2rb1stuv6vg9mlv",
+      "ikhylcy8jwd0fbypijt4z",
+      "it8ry7c2gayp5trsscup9",
+      "iwug0zqmkppfmelavj048",
+      "iqhfzz50ulijln10bsmvo",
+      "i2ykq4xtkkcc8wi3n522q"
+    ],
+    "error": "AssertionError: 9",
+    "cleanup": [
+      {
+        "sandbox_id": "ikhylcy8jwd0fbypijt4z",
+        "http": 204
+      },
+      {
+        "sandbox_id": "isyxzrok09mdcn52b20yw",
+        "http": 204
+      },
+      {
+        "sandbox_id": "i6sevwoo2f5dsbsefdvl9",
+        "http": 204
+      },
+      {
+        "sandbox_id": "iwug0zqmkppfmelavj048",
+        "http": 204
+      },
+      {
+        "sandbox_id": "i2ykq4xtkkcc8wi3n522q",
+        "http": 204
+      },
+      {
+        "sandbox_id": "it8ry7c2gayp5trsscup9",
+        "http": 204
+      },
+      {
+        "sandbox_id": "iqhfzz50ulijln10bsmvo",
+        "http": 204
+      },
+      {
+        "sandbox_id": "ixxuwd2rb1stuv6vg9mlv",
+        "http": 204
+      }
+    ]
+  },
+  "native-runtime-builds.json": {
+    "unix": 1795964111.2009864,
+    "kernel": "6.8.0-124-generic",
+    "scope": {
+      "host": "x86-e2b-pilot",
+      "target_count": 228,
+      "sandbox_budget_gib": 456,
+      "declared_limit_gib": 912,
+      "working_set_mib": 2048,
+      "hold_seconds": 1800,
+      "original_hugepages": 233472,
+      "retained_hugepages": 0,
+      "original_main_pid": 969548,
+      "original_main_binary": "/opt/e2b/orchestrator/0.30.0+canary.main.ff1e749d7/orchestrator",
+      "restore_unix": 1795971384,
+      "native_host": true,
+      "shared_builder_temporarily_drained": true,
+      "pressure_percent": 85
+    },
+    "orchestrator_source_commit": "ad16e4cecafb05d081a924e91c47a10f2be17fd5",
+    "api_source_commit": "d242f4a63",
+    "guest_reporting_order_at_boot": 0,
+    "trim_guest_cache_before_snapshot": true,
+    "manual_runtime_cache_reclaim": false,
+    "gogc_override": null,
+    "gomemlimit_override": null,
+    "sha256": {
+      "api-overcommit": "2eb4883a5a4633a8b745e26e191808e5acb72033e3bfee88faf8cf4d124b3549",
+      "orchestrator-overcommit": "1b537227592d6c5a014f94072a7ae7e98d22804384a9624a23864fc3add66f03",
+      "firecracker": "ac6a99c9f158e2dffc5284ac00dd957abee1e36f86b788b0b0d6c07de591d963",
+      "vmlinux.bin": "9191ced12d24e6e381753a7ab12ec850877524d453eae75c20aeb176f3b5ad05",
+      "benchmark.py": "67b1f2c8f5866f71fea557148eba8831f443b97fbf8cefc71d7390f98aa7d851",
+      "worker.py": "afd12e878c2617ff8b7f2f5cf811c48c3ee9297f11aaa1105de6dfe4fd36fde8",
+      "guard.py": "a6f2e7c63df86573e6f1a8923e0f43d1427c3ea68bde8fa0dc84f2e7b57b895b",
+      "restore.py": "b0e20855326bf0bd2ad04afeb7e50149eaad884ca26bc6012ba2156239c3f1a5",
+      "cleanup-network.py": "452ad4744796238b4dec71128792e09bdf15ab983835c2187c3fff4801d152bb",
+      "start-stack.sh": "67d2b8647efc14ed5513068b22d5d9bfce9fb76c92eecbf1e91269195418bcac",
+      "local-limits.sql": "715313542ac675a4736656ec71d665bb5e55e131f81af59f7c6dbec9541eb1f9",
+      "observe.py": "56bf10106795819538033e6fab257e0c371abef87c0cd7be6f113dff73f3650d",
+      "audit-hold.py": "6c7b634440750604c5771dab70310afaac3f0f250a26cade8de5fff0b171c5dd"
+    }
+  },
+  "debug-boot-parameter.json": {
+    "sandbox_id": "iun8e4sswef4yt9pyuat5",
+    "reporting_args": [
+      "page_reporting.page_reporting_order=0"
+    ],
+    "order": "9"
+  },
+  "fragment-reporting-probe.json": {
+    "sandbox_id": "iun8e4sswef4yt9pyuat5",
+    "allocated_mib": 256,
+    "surviving_mib": 128,
+    "freed_every_other_4k_page": true,
+    "pss_before_kib": 342224,
+    "pss_after_free_default_order9_kib": 343500,
+    "pss_after_order0_kib": 207708,
+    "reclaimed_kib": 135792,
+    "surviving_data": {
+      "stage": "fragmented",
+      "kept_mib": 128,
+      "verified": true,
+      "pid": 1625,
+      "unix": 1795964629.484079
+    },
+    "report_order": "0"
+  },
+  "host-samples.jsonl": [
+    {
+      "unix": 1795964090.420983,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517897348,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 82412,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964100.4225352,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517548700,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 82960,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964110.4239137,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517602756,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 82960,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964120.4254162,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516999272,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83772,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964130.426655,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516771504,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83772,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964140.4283369,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516468188,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83796,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964150.4299996,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516725068,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83812,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964160.431208,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516928736,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83812,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964170.4325314,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517363916,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83788,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964180.4338768,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517325788,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83788,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964190.4354484,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516706340,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83796,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964200.436651,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516832188,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83796,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964210.4380846,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 516953464,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83812,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964220.4394467,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517312176,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 82768,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964230.4408875,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517405644,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83796,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964240.4423816,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517411268,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964250.4435549,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517496468,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964260.4450452,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517541796,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964270.4463906,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517621528,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964280.4474657,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517679948,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964290.448561,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517726940,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964300.4500418,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517739164,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83956,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964310.4511685,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517745180,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964320.4525497,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517752708,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964330.4538314,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517748928,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83948,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964340.4550989,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517750928,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964350.4565318,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517782472,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964360.4578652,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517776128,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83948,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964370.4593992,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517807884,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964380.4608412,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517809884,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964390.4622197,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517800996,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964400.46355,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517803672,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83952,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964410.4651198,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517778320,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 83960,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964420.466763,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517748216,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 124988,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964430.4679968,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517758280,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 127652,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964440.4694164,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517781904,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 128532,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964450.4709816,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517779876,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 129272,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964460.47216,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517806408,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 129404,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964470.4738536,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517819860,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 141772,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964480.475589,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517813276,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144768,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964490.4770715,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517825412,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144844,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964500.4789007,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517839436,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144896,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964510.4801087,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517792516,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144932,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964520.4814246,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517804852,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144972,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964530.4829257,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517828556,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 144980,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964540.4844222,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517593064,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 292060,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964550.4859529,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517457656,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 423568,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964560.4874635,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517495372,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 423776,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964570.4889634,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517491988,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 423808,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964580.4905055,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517499956,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 423852,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964590.4920208,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517505968,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 404052,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964600.493705,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517504360,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 368308,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964610.4952843,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517561936,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 325448,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964620.4969714,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517548248,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 288012,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964630.4985619,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517566616,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 288068,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964640.5001042,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517593100,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 288072,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964650.5018058,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517623344,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 288080,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964660.5033858,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517624832,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 289824,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964670.504925,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517646612,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 289848,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964680.5064807,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517659720,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290132,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964690.5079114,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517656348,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290156,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964700.5094218,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517659672,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290248,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964710.5110245,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517669012,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290260,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964720.5125287,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517692228,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290276,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964730.514027,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517689264,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290304,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964740.5156517,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517703780,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290316,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964750.5174627,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517675744,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290528,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964760.519039,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517683736,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290548,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964770.5205522,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517699512,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290820,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964780.5220785,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517643100,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290964,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964790.5236285,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517640560,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 290996,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964800.5251758,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517655432,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 291028,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964810.5266209,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517640480,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 291064,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    },
+    {
+      "unix": 1795964820.528213,
+      "meminfo_kib": {
+        "MemTotal": 528189256,
+        "MemAvailable": 517653128,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "Shmem": 291076,
+        "HugePages_Total": 0
+      },
+      "host_oom_kill": 0,
+      "sandbox_cgroup_events": {
+        "oom": 0,
+        "oom_kill": 0,
+        "high": 0,
+        "max": 0
+      }
+    }
+  ],
+  "guest-hold-audit.jsonl": [],
+  "source_file_sha256": {
+    "benchmark.py": "67b1f2c8f5866f71fea557148eba8831f443b97fbf8cefc71d7390f98aa7d851",
+    "worker.py": "afd12e878c2617ff8b7f2f5cf811c48c3ee9297f11aaa1105de6dfe4fd36fde8",
+    "guard.py": "a6f2e7c63df86573e6f1a8923e0f43d1427c3ea68bde8fa0dc84f2e7b57b895b",
+    "restore.py": "b0e20855326bf0bd2ad04afeb7e50149eaad884ca26bc6012ba2156239c3f1a5",
+    "cleanup-network.py": "452ad4744796238b4dec71128792e09bdf15ab983835c2187c3fff4801d152bb",
+    "reclaim-guest-cache.py": "25359be0aa2ae48d6480bd13e5036f1a4a61b5b2cf15a7874eb1ff8a7cf98198",
+    "start-stack.sh": "67d2b8647efc14ed5513068b22d5d9bfce9fb76c92eecbf1e91269195418bcac"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "unix": 1795970555.9703503,
+  "status": "restored",
+  "host": {
+    "owned_firecracker_count": 0,
+    "original_hugepages": 233472,
+    "nomad_client_active": true,
+    "experiment_firewall_absent": true,
+    "host": "x86-e2b-pilot"
+  },
+  "pilot_ready": true,
+  "node": {
+    "id": "d9f88639-5b16-8260-a4ff-8881640acfe2",
+    "version": "0.30.0+canary.main.ff1e749d7",
+    "commit": "ff1e749d73f823f3580aa2df4713aa22533de7be",
+    "status": "ready",
+    "sandboxCount": 0,
+    "sandboxStartingCount": 0,
+    "outstandingWork": 0
+  },
+  "mtls": {
+    "TLS_verified": true,
+    "info": {
+      "node_id": "d9f88639-5b16-8260-a4ff-8881640acfe2",
+      "service_id": "be36ed87-9669-4162-a7ad-e9659093988e",
+      "version": "0.30.0+canary.main.ff1e749d7",
+      "commit": "ff1e749d73f823f3580aa2df4713aa22533de7be",
+      "status": 0,
+      "roles": [
+        0,
+        1
+      ],
+      "outstanding_work": 0,
+      "max_sandboxes": 200,
+      "running": 0,
+      "host_cpu_count": 255,
+      "host_memory_bytes": 540865798144
+    },
+    "missing_cert_denied": true,
+    "wrong_identity_denied": true
+  },
+  "original_nomad_job_preserved": true,
+  "original_nomad_job_stop": false,
+  "active_allocations": [
+    {
+      "id": "ff8e222b-153c-140f-1ee5-296a70fbdae9",
+      "client_status": "running"
+    }
+  ],
+  "original_api_service_uid_and_ports_preserved": true
+}

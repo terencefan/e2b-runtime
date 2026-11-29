@@ -1,0 +1,15 @@
+{
+  "experiment_vm_stopped": true,
+  "experiment_db_stopped_cleanly": true,
+  "outer_host_hugepages": 233472,
+  "outer_host_overcommit_hugepages": 0,
+  "main_pilot": {
+    "id": "d9f88639-5b16-8260-a4ff-8881640acfe2",
+    "status": "ready",
+    "version": "0.30.0+canary.main.ff1e749d7",
+    "commit": "ff1e749d73f823f3580aa2df4713aa22533de7be",
+    "sandboxCount": 0,
+    "maxSandboxes": 200
+  },
+  "production_modified": false
+}

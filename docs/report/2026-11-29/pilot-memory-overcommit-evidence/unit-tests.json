@@ -1,0 +1,13 @@
+{
+  "placement_nodemanager": "passed",
+  "server_template_server_fc": "passed",
+  "memorybacking": "passed",
+  "api_orchestrator_full": {
+    "status": "passed",
+    "command": "PG_TEST_DATABASE_URL=<isolated-local-pg18> REDIS_TEST_DATABASE_URL=<isolated-local-redis> go test -parallel 4 ./packages/api/internal/orchestrator",
+    "seconds": 22.972
+  },
+  "physical_node_metric": "passed",
+  "local_pg_redis_cleanup": "stopped",
+  "initial_attempts": "Missing fixtures and the test PostgreSQL default connection ceiling were resolved using isolated fixtures and bounded concurrency."
+}

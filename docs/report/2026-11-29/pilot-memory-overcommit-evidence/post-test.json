@@ -1,0 +1,41 @@
+{
+  "template_balloon": {
+    "reporting": true,
+    "hinting": false
+  },
+  "post_test_node": {
+    "id": "local",
+    "status": "ready",
+    "sandboxCount": 0,
+    "sandboxStartingCount": 0,
+    "version": "0.30.0"
+  },
+  "post_test_metrics": {
+    "allocatedCPU": 0,
+    "allocatedMemoryBytes": 0,
+    "cpuCount": 4,
+    "cpuPercent": 1,
+    "disks": [
+      {
+        "device": "/dev/vda1",
+        "filesystemType": "ext4",
+        "mountPoint": "/",
+        "totalBytes": 48803864576,
+        "usedBytes": 15449403392
+      },
+      {
+        "device": "/dev/vda16",
+        "filesystemType": "ext4",
+        "mountPoint": "/boot",
+        "totalBytes": 923156480,
+        "usedBytes": 66379776
+      }
+    ],
+    "hugePageSizeBytes": 2097152,
+    "hugePagesReserved": 0,
+    "hugePagesTotal": 0,
+    "hugePagesUsed": 0,
+    "memoryTotalBytes": 12542218240,
+    "memoryUsedBytes": 720982016
+  }
+}

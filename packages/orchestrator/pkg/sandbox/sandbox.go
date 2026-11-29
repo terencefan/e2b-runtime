@@ -47,6 +47,7 @@ import (
 	"github.com/e2b-dev/infra/packages/shared/pkg/grpc/orchestrator"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
 	sbxlogger "github.com/e2b-dev/infra/packages/shared/pkg/logger/sandbox"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	catalog "github.com/e2b-dev/infra/packages/shared/pkg/sandbox-catalog"
 	"github.com/e2b-dev/infra/packages/shared/pkg/sandboxtypes"
 	"github.com/e2b-dev/infra/packages/shared/pkg/storage"
@@ -2179,6 +2180,9 @@ func (f *Factory) ResumeSandbox(
 		// trace runs first and last-cycle follows it (a barrier), keeping the
 		// large last-cycle fetch off the resume-critical path.
 		source := f.featureFlags.StringFlag(ctx, featureflags.ResumePrefetchSourceFlag, sandboxLDContext(runtime, config))
+		if memorybacking.DemandOnly() {
+			source = resumePrefetchOff
+		}
 		useInit, useLastCycle := selectResumePrefetch(source)
 
 		var initMapping *metadata.MemoryPrefetchMapping

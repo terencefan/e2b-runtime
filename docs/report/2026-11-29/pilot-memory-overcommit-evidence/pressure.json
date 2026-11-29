@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "checks": {
+    "existing": {
+      "sandbox_id": "idrx1ib437en848ufy8pk",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "resident_pressure": {
+      "allocated_filler_bytes": 9884918784,
+      "observed_used_bytes": 10627883008,
+      "total_bytes": 12542218240,
+      "sandbox_declared_bytes": 4294967296
+    },
+    "pressure_refusal": {
+      "http": 503,
+      "error_code": "sandbox_capacity_unavailable",
+      "message": "Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly"
+    },
+    "existing_survived": {
+      "sandbox_id": "idrx1ib437en848ufy8pk",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "admission_recovered": {
+      "sandbox_id": "ixgmshe32he4uf8pd1p6a",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    }
+  },
+  "sandbox_ids": [
+    "idrx1ib437en848ufy8pk",
+    "ixgmshe32he4uf8pd1p6a"
+  ],
+  "cleanup": [
+    {
+      "sandbox_id": "idrx1ib437en848ufy8pk",
+      "http": 204
+    },
+    {
+      "sandbox_id": "ixgmshe32he4uf8pd1p6a",
+      "http": 204
+    }
+  ]
+}

@@ -1589,3 +1589,64 @@ mount inside the private mount worker. Other images retain overlay/rsync
 materialization. This avoids interpreting embedded Docker whiteout devices as
 control entries of the importer's own overlay mount. Neither path suppresses
 copy or cleanup failures. The staged files follow the build directory lifecycle.
+
+### Dedicated Pilot ordinary-page overcommit experiment
+
+`E2B_MEMORY_BACKING=ordinary` builds and serves a separate ordinary-page pool.
+Rebuild its templates from images; legacy hugepage templates are not migrated by
+changing this flag. Boot RAM remains fixed at the template size (4 GiB here).
+API, builder, database, storage and runtime are isolated from production.
+
+The API requires `E2B_MEMORY_BUDGET_MIB`. Full declarations and in-flight requests
+share the placement lock and may total at most twice that physical sandbox
+budget. Observed physical usage is separate from optimistic allocation counters.
+Missing/invalid budgets fail closed. `E2B_MEMORY_PRESSURE_PERCENT` defaults to75,
+accepts50–90 and rejects invalid values. It gates new placements, not future
+memory growth by existing guests. The native fixture uses85,256 instance slots
+and an isolated512-sandbox team quota, so count limits do not mask memory limits.
+
+`E2B_MEMORY_REPORT_FREE_PAGES=true` enables zero-MiB balloon reporting without
+shrinking guest-visible RAM. Linux6.1 overwrites the boot-time reporting order
+when its device registers. Finalization therefore strictly configures order0
+(4KiB) through envd after the driver is ready, and installs an envd.service
+pre-start drop-in for cold boots. Failure rejects the template build. A separate
+ordinary reporting cache key prevents reuse of snapshots missing this setup.
+The stress fixture also enables `E2B_MEMORY_TRIM_GUEST_CACHE=true`, reusing the
+bounded pre-pause sync/drop-caches chain for template/checkpoint snapshots.
+Application mmap data stays intact; cache reclaim can change later file I/O.
+
+Ordinary4KiB prefetch tracking uses sparse1024-entry chunks of64-bit words,
+preserving exact first-access order and access kind. Unknown access kinds use
+the original map fallback. A sequential2GiB working set needs4MiB of words;
+the public prefetch map is materialized for snapshot export. Hugepage pools keep
+their previous representation. Tests compare sparse, duplicate and extension
+accesses and cover the full block package under the race detector.
+
+The initial12GiB nested fixture validated four4GiB guests against an8GiB budget,
+real2GiB working sets, quota refusal, checkpoint recovery, physical reclamation
+and pressure admission. It is not evidence of full-host density. The native
+fixture in `experiments/pilot-memory-overcommit/stress/native` targets228×4GiB
+against456GiB budget, verifies rejection of guest229, ramps each guest to a real
+2GiB written/verified working set, then holds all228 for30minutes. It releases
+and regrows32 live working sets afterward. Swap and KSM remain disabled.
+
+Native testing drains the dedicated Pilot and stops its Nomad client while
+preserving the original job and Kubernetes Service. It temporarily releases the
+456GiB hugepage reservation. Private test ports accept loopback traffic only.
+A host monitor freezes owned test VMMs below8GiB available and invokes rollback;
+an independent timer also restores the original hugepage pool and Nomad client.
+Cleanup removes only dedicated-Pilot E2B slot resources while no VMM or Nomad
+client is running. Child VMMs are not assumed to remain in the stack cgroup.
+
+This mode is experimental. A checked-in target is not a completed result;
+consult `docs/report/2026-11-29/pilot-memory-overcommit-2x.md` and its receipts.
+
+For density tests, `E2B_MEMORY_DEMAND_ONLY=true` disables memory prefetch and
+its optional access trace in the ordinary pool. Dirty/removed tracking and
+on-demand reads remain active, so snapshot contents and application memory are
+unchanged. Ordinary NBD connections use64KiB staging buffers; large write
+payloads already have separate request-sized storage. Legacy connections retain
+4MiB staging. The native density fixture bounds the orchestrator's Go heap goal
+with GOGC10 and GOMEMLIMIT2GiB, trading CPU work for lower runtime overhead.
+The pressure cache controller remains an experimental probe: its216-guest sweep
+preserved the data but did not provide enough physical headroom in that run.

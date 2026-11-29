@@ -1,0 +1,18 @@
+{
+  "host": "x86-e2b-pilot",
+  "target_count": 228,
+  "sandbox_budget_gib": 456,
+  "declared_limit_gib": 912,
+  "working_set_mib": 2048,
+  "hold_seconds": 1800,
+  "original_hugepages": 233472,
+  "retained_hugepages": 0,
+  "original_main_pid": 969548,
+  "original_main_binary": "/opt/e2b/orchestrator/0.30.0+canary.main.ff1e749d7/orchestrator",
+  "restore_unix": 1795974446,
+  "native_host": true,
+  "shared_builder_temporarily_drained": true,
+  "pressure_percent": 85,
+  "previous_restore_unix": 1795971384,
+  "fence_reason": "new full-density trial after all previous test guests were deleted"
+}
