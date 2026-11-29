@@ -1,0 +1,83 @@
+# 2026-11-29 Pilot 固定启动内存的两倍超售验证
+
+> [!NOTE]
+> 当前文档类型：调研报告
+
+## 侦察结论
+
+目标为 sandbox 启动即有 4 GiB，完整声明 RAM 总和最多为物理 sandbox 预算的两倍，假设平均使用率约 50%。这不同于 1 GiB 起步、按需增长到 4 GiB。本次已在 x86-e2b-pilot 上的独立 KVM 环境验收，不修改共享 Production API 或数据库。
+
+已验证普通页固定模板构建、4 个 4 GiB 实例并存、第 5 个请求容量拒绝、每箱 2 GiB 实际工作集、暂停恢复及运行中物理内存回收。真实物理压力准入、已有实例存活及释放压力后的恢复创建也已通过。
+
+### 可复现方法
+
+使用 [acceptance.py](../../../experiments/pilot-memory-overcommit/acceptance.py) 经真实 E2B API 构建固定 4096 MiB 模板，创建实例并读取 API 和 guest `/proc/meminfo`。每个实例随后写入 2 GiB 匿名数据，每 4 KiB 页保存可校验内容，循环校验并记录 guest 时间戳。通过 Firecracker PSS/RSS、可用物理 RAM、大页计数及 swap 交叉核验。使用独立 [pressure.py](../../../experiments/pilot-memory-overcommit/pressure.py) 验证实际驻留压力下的准入拒绝及释放后的恢复。
+
+## 范围
+
+试验在 x86-e2b-pilot 的嵌套 KVM VM 内，VM 物理内存 12 GiB，外层 cgroup MemoryMax 15 GiB、CPUQuota 400%，有有限运行时间。为 sandbox 声明准入定义 8 GiB 物理预算，另外留出 4 GiB 给 guest 宿主 OS、VMM 和缓存等开销。声明上限 16 GiB，四个 4 GiB VM，超过此嵌套 VM 的物理 RAM。
+
+没有把宿主机 456 GiB 大页池改成普通页，没有改动 Production 入口、共享 PostgreSQL/Redis、现网模板或默认标签。现网 Pilot 共享 builder 的配置保持原样。试验复用先前独立 KVM 试点的磁盘和本地测试制品。
+
+## 方法
+
+API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。builder 为该环境重建普通页模板，并在设置 `E2B_MEMORY_REPORT_FREE_PAGES=true` 时启用空闲页报告。API 用 `E2B_MEMORY_BUDGET_MIB=8192` 限制总声明量，包括已经成功和正在放置的实例。正在放置到完成的转移复用原有同一节点锁，防止重复漏算。
+
+首次实际放置发现原有普通页逻辑在创建成功后将声明 RAM 暂时累加到 MemoryUsedBytes，第三个实例因暂计占用被拒绝。修复为另存最后实测驻留样本，普通页压力准入只读取该样本，完整声明计数继续累加。对应测试覆盖连续四次 optimistic add 后仍能按实测内存判断，第五次因声明上限拒绝。
+
+物理压力独立于声明额度：最后实测 host used 达到总物理内存 75% 时拒绝新创建。该门禁不回收已运行实例，也不承诺已有实例同时增长到满额时仍能兑现全部内存。试验不启用 swap 或修改普通 Linux overcommit 开关来伪造容量。
+
+## 事实
+
+| 项目 | 已核实结果 |
+| --- | --- |
+| VM 物理内存 | MemTotal 12,248,260 KiB，配置 12 GiB |
+| sandbox 物理预算 | 8 GiB |
+| 完整声明上限 | 16 GiB，即 2 倍预算 |
+| 启动规格 | 四个实例 API 均为 4096 MiB，guest MemTotal 均为 4,025,412 KiB |
+| 超额请求 | 第五个 4 GiB 请求返回 HTTP 503 / sandbox_capacity_unavailable |
+| backing | HugePages_Total=0，SwapTotal=0 |
+| 源码 | [Draft PR #5](https://github.com/terencefan/e2b-runtime/pull/5)，叠加在可变内存候选 PR #4 上，尚非生产发布 |
+| 单测 | placement、nodemanager、orchestrator server、template server 相关测试通过 |
+| 扩展测试限制 | 补齐一次性本地 PostgreSQL 18 和 Redis fixture 后，`go test -parallel 4 ./packages/api/internal/orchestrator` 通过，耗时 22.972 秒。初始缺 fixture 及默认并发超过测试库连接上限的失败已解决。测试结束后两个本地 fixture 均停止 |
+
+### 实际工作集结果
+
+四个 sandbox 各写入并校验 2,147,483,648 字节，所有页按偏移写入校验内容。声明总额 16 GiB，预算 8 GiB，Firecracker 合计 PSS 8,807,444 KiB，VM MemAvailable 2,288,328 KiB。再维持 30 秒，全部进程继续校验且 guest 规格不变。
+
+释放三箱后，剩余箱暂停恢复，API 与 guest 仍为约 4 GiB，同一进程 PID 1599 的工作集检查通过。释放该进程的数据但保持 sandbox 运行，PSS 从 1,374,552 KiB 降到 170,444 KiB，VM MemAvailable 从 10,066,396 KiB 增到 11,248,752 KiB。独立回读回执验证可用物理 RAM 增加 1,182,356 KiB，超过 1 GiB。此处的回收证明同时看物理可用 RAM，不能只看单个进程 RSS。
+
+试验配置的 balloon 容量为零，只启用空闲页报告，不减少 guest 可见 RAM。KSM=0、SwapTotal=0、HugePages_Total=0，Linux overcommit_memory 保持 0。
+
+### 压力准入结果
+
+在仅有一个 4 GiB sandbox、远低于 16 GiB 声明上限时，用独立有界进程制造实际驻留压力。节点上报 used 为 10,627,883,008 字节，总物理 RAM 为 12,542,218,240 字节，约 84.7%。新建返回 HTTP 503 / sandbox_capacity_unavailable，已有箱仍可读取 guest 内存信息且保持 4096 MiB。终止压力进程后，新建恢复 HTTP 201，再次核对 API 和 guest 规格通过。
+
+回执还确认新模板的 `balloon.reporting=true`、`hinting=false`。全部测试 sandbox 已销毁，结束后的节点 sandboxCount 和 allocatedMemoryBytes 均为零。密度和恢复阶段使用原候选 API，压力阶段切换到仅修正 ordinary 节点物理指标展示的 API，两阶段二进制摘要分别记录在 runtime-builds.json。
+
+## 排除项
+
+- 本次不是把 sandbox 启动内存降到 1 GiB。
+- 本次没有用稀疏虚拟地址或只创建空闲实例替代 2 GiB 实际工作集验收。
+- 本次不使用 swap、KSM 或传统 balloon 作为超售成立的前提。
+- 小规模 8 GiB 预算试验不能当作整机 228 箱或全量 Production 容量验收。
+
+## 未确认项
+
+真实物理压力回执已归档。4 KiB 页首次写入触发 UFFD 的成本明显，四箱各写入并校验 2 GiB 从 13:09:34 到 13:13:40 UTC，约 246 秒。此结果来自 4 vCPU 的嵌套 KVM，不作为整机或 Production 性能承诺。
+
+### 收尾状态
+
+试验 sandbox 均已销毁，独立数据库正常关闭，外层试验 VM 停止。试验磁盘和构建制品保留用于复现，不占用运行内存。现网 Pilot 复查为 Ready，版本仍为 0.30.0+canary.main.ff1e749d7，原有大页池 233472 页、额外大页额度 0、maxSandboxes=200。原有默认池未切换到此实验模式。
+
+## 建议
+
+验收结果应分别报告声明额度比例、实际驻留量、物理余量和性能。全机放量时重新确定可用物理预算，保留 OS、VMM、缓存和突发余量，不能直接以全部 MemTotal 为 sandbox 预算。共享库、旧模板跨 backing 恢复及 Production 升级不由这次隔离试点自动覆盖。
+
+## 参考资料
+
+- [验收源代码](../../../experiments/pilot-memory-overcommit/acceptance.py)
+- [压力验收源代码](../../../experiments/pilot-memory-overcommit/pressure.py)
+- [原可变内存方案](https://aicarrier.feishu.cn/wiki/BgFAwslHAiWQ2gkJxtkchfyenId)
+- [脱敏证据](pilot-memory-overcommit-evidence/)
+- [源码 PR #5](https://github.com/terencefan/e2b-runtime/pull/5)

@@ -1,0 +1,29 @@
+{
+  "orchestrator-reporting": {
+    "sha256": "064da834530f9312658ca2e054330821f7b2db9360eb2cf7a31120b0867e6820",
+    "source_commit": "c708de0a8"
+  },
+  "firecracker": {
+    "sha256": "ac6a99c9f158e2dffc5284ac00dd957abee1e36f86b788b0b0d6c07de591d963"
+  },
+  "vmlinux.bin": {
+    "sha256": "9191ced12d24e6e381753a7ab12ec850877524d453eae75c20aeb176f3b5ad05"
+  },
+  "scope": {
+    "outer_host": "x86-e2b-pilot",
+    "nested_memory_gib": 12,
+    "outer_cgroup_memory_max_gib": 15,
+    "physical_sandbox_budget_gib": 8,
+    "declared_limit_gib": 16,
+    "production_modified": false
+  },
+  "api_density_reclaim": {
+    "sha256": "7a05b52867522a99c49114c6ae8f4673ddab6c5946f6ab00c4df3ffa243cc3ad",
+    "source_commit": "95a4625d6"
+  },
+  "api_pressure": {
+    "sha256": "75b2436d2605bb03c063a31dfee854285f21c9f936e3e95c226d5091a6c36d33",
+    "source_commit": "14eb8cc36",
+    "difference": "ordinary-pool admin metrics report the observed sample instead of optimistic nominal charges"
+  }
+}

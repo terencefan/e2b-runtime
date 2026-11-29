@@ -1,0 +1,162 @@
+{
+  "status": "failed",
+  "checks": {
+    "baseline": {
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "11360716",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 0,
+      "firecracker_pss_kib": 0,
+      "firecracker_rss_kib": 0
+    },
+    "template": {
+      "name": "ordinary-4g-2x-1795956578",
+      "template_id": "26ey0eeqyevlr1jhn0tg",
+      "build_id": "a77ebd7c-1a63-4eb7-9b06-5fdc450b4380"
+    },
+    "build_ready": true,
+    "guest_1": {
+      "sandbox_id": "igi93y1e0bn2z65cs1nmz",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "guest_2": {
+      "sandbox_id": "if9tnzgu8590xoqqd2shr",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "guest_3": {
+      "sandbox_id": "i431xmdi3frkwdhmbjc2t",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "guest_4": {
+      "sandbox_id": "iqxt9xvlddl2ud7dunjb3",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "four_running": {
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "11417748",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 4,
+      "firecracker_pss_kib": 103432,
+      "firecracker_rss_kib": 112148
+    },
+    "fifth_refusal": {
+      "http": 503,
+      "error_code": "sandbox_capacity_unavailable",
+      "message": "Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly"
+    },
+    "workers_started": [
+      {
+        "sandbox_id": "igi93y1e0bn2z65cs1nmz",
+        "pid": 1596
+      },
+      {
+        "sandbox_id": "if9tnzgu8590xoqqd2shr",
+        "pid": 1596
+      },
+      {
+        "sandbox_id": "i431xmdi3frkwdhmbjc2t",
+        "pid": 1596
+      },
+      {
+        "sandbox_id": "iqxt9xvlddl2ud7dunjb3",
+        "pid": 1596
+      }
+    ],
+    "half_worksets": {
+      "workers": [
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1596,
+          "utc": 1795957429.1117117
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1596,
+          "utc": 1795957428.8983963
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1596,
+          "utc": 1795957428.6104832
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1596,
+          "utc": 1795957428.9582605
+        }
+      ],
+      "host": {
+        "meminfo": {
+          "MemTotal": "12248260",
+          "MemAvailable": "2288608",
+          "SwapTotal": "0",
+          "SwapFree": "0",
+          "HugePages_Total": "0",
+          "HugePages_Rsvd": "0"
+        },
+        "firecracker_count": 4,
+        "firecracker_pss_kib": 8808572,
+        "firecracker_rss_kib": 8817288
+      },
+      "declared_gib": 16,
+      "sandbox_budget_gib": 8,
+      "ratio": 2
+    },
+    "steady_worksets": {
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "2289348",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 4,
+      "firecracker_pss_kib": 8810856,
+      "firecracker_rss_kib": 8819572
+    }
+  },
+  "sandbox_ids": [
+    "igi93y1e0bn2z65cs1nmz",
+    "if9tnzgu8590xoqqd2shr",
+    "i431xmdi3frkwdhmbjc2t",
+    "iqxt9xvlddl2ud7dunjb3"
+  ],
+  "error": "(503, 'Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly')",
+  "cleanup": [
+    {
+      "sandbox_id": "igi93y1e0bn2z65cs1nmz",
+      "http": 204
+    },
+    {
+      "sandbox_id": "if9tnzgu8590xoqqd2shr",
+      "http": 404
+    },
+    {
+      "sandbox_id": "i431xmdi3frkwdhmbjc2t",
+      "http": 404
+    },
+    {
+      "sandbox_id": "iqxt9xvlddl2ud7dunjb3",
+      "http": 404
+    }
+  ]
+}

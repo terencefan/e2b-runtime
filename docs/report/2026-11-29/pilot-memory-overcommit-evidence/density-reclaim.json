@@ -1,0 +1,379 @@
+{
+  "status": "passed",
+  "checks": {
+    "baseline": {
+      "kernel": {
+        "ksm_run": "0",
+        "overcommit_memory": "0"
+      },
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "11523888",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 0,
+      "firecracker_pss_kib": 0,
+      "firecracker_rss_kib": 0
+    },
+    "template": {
+      "name": "ordinary-4g-2x-1795957621",
+      "template_id": "d2uj9ba6ksvsfwc9004q",
+      "build_id": "76cd3f77-79c2-4c23-9643-8371ecb631d0"
+    },
+    "build_ready": true,
+    "post_build_node": {
+      "allocatedCPU": 0,
+      "allocatedMemoryBytes": 0,
+      "cpuCount": 4,
+      "cpuPercent": 0,
+      "disks": [
+        {
+          "device": "/dev/vda1",
+          "filesystemType": "ext4",
+          "mountPoint": "/",
+          "totalBytes": 48803864576,
+          "usedBytes": 13565353984
+        },
+        {
+          "device": "/dev/vda16",
+          "filesystemType": "ext4",
+          "mountPoint": "/boot",
+          "totalBytes": 923156480,
+          "usedBytes": 66379776
+        }
+      ],
+      "hugePageSizeBytes": 2097152,
+      "hugePagesReserved": 0,
+      "hugePagesTotal": 0,
+      "hugePagesUsed": 0,
+      "memoryTotalBytes": 12542218240,
+      "memoryUsedBytes": 731906048
+    },
+    "guest_1": {
+      "sandbox_id": "inkw0nxxgtf4bxa626199",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "placement_1": {
+      "allocatedCPU": 2,
+      "allocatedMemoryBytes": 4294967296,
+      "cpuCount": 4,
+      "cpuPercent": 2,
+      "disks": [
+        {
+          "device": "/dev/vda1",
+          "filesystemType": "ext4",
+          "mountPoint": "/",
+          "totalBytes": 48803864576,
+          "usedBytes": 13565358080
+        },
+        {
+          "device": "/dev/vda16",
+          "filesystemType": "ext4",
+          "mountPoint": "/boot",
+          "totalBytes": 923156480,
+          "usedBytes": 66379776
+        }
+      ],
+      "hugePageSizeBytes": 2097152,
+      "hugePagesReserved": 0,
+      "hugePagesTotal": 0,
+      "hugePagesUsed": 0,
+      "memoryTotalBytes": 12542218240,
+      "memoryUsedBytes": 5048176640
+    },
+    "guest_2": {
+      "sandbox_id": "ix6xqs5tcrs8s1jwnbmpz",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "placement_2": {
+      "allocatedCPU": 4,
+      "allocatedMemoryBytes": 8589934592,
+      "cpuCount": 4,
+      "cpuPercent": 2,
+      "disks": [
+        {
+          "device": "/dev/vda1",
+          "filesystemType": "ext4",
+          "mountPoint": "/",
+          "totalBytes": 48803864576,
+          "usedBytes": 13565358080
+        },
+        {
+          "device": "/dev/vda16",
+          "filesystemType": "ext4",
+          "mountPoint": "/boot",
+          "totalBytes": 923156480,
+          "usedBytes": 66379776
+        }
+      ],
+      "hugePageSizeBytes": 2097152,
+      "hugePagesReserved": 0,
+      "hugePagesTotal": 0,
+      "hugePagesUsed": 0,
+      "memoryTotalBytes": 12542218240,
+      "memoryUsedBytes": 9343143936
+    },
+    "guest_3": {
+      "sandbox_id": "i0ujs3i32bqewquyowxhc",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "placement_3": {
+      "allocatedCPU": 6,
+      "allocatedMemoryBytes": 12884901888,
+      "cpuCount": 4,
+      "cpuPercent": 2,
+      "disks": [
+        {
+          "device": "/dev/vda1",
+          "filesystemType": "ext4",
+          "mountPoint": "/",
+          "totalBytes": 48803864576,
+          "usedBytes": 13565358080
+        },
+        {
+          "device": "/dev/vda16",
+          "filesystemType": "ext4",
+          "mountPoint": "/boot",
+          "totalBytes": 923156480,
+          "usedBytes": 66379776
+        }
+      ],
+      "hugePageSizeBytes": 2097152,
+      "hugePagesReserved": 0,
+      "hugePagesTotal": 0,
+      "hugePagesUsed": 0,
+      "memoryTotalBytes": 12542218240,
+      "memoryUsedBytes": 13638111232
+    },
+    "guest_4": {
+      "sandbox_id": "ifwffn55yvutvp5nut2df",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "placement_4": {
+      "allocatedCPU": 8,
+      "allocatedMemoryBytes": 17179869184,
+      "cpuCount": 4,
+      "cpuPercent": 2,
+      "disks": [
+        {
+          "device": "/dev/vda1",
+          "filesystemType": "ext4",
+          "mountPoint": "/",
+          "totalBytes": 48803864576,
+          "usedBytes": 13565358080
+        },
+        {
+          "device": "/dev/vda16",
+          "filesystemType": "ext4",
+          "mountPoint": "/boot",
+          "totalBytes": 923156480,
+          "usedBytes": 66379776
+        }
+      ],
+      "hugePageSizeBytes": 2097152,
+      "hugePagesReserved": 0,
+      "hugePagesTotal": 0,
+      "hugePagesUsed": 0,
+      "memoryTotalBytes": 12542218240,
+      "memoryUsedBytes": 17933078528
+    },
+    "four_running": {
+      "kernel": {
+        "ksm_run": "0",
+        "overcommit_memory": "0"
+      },
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "11402224",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 4,
+      "firecracker_pss_kib": 105004,
+      "firecracker_rss_kib": 113720
+    },
+    "fifth_refusal": {
+      "http": 503,
+      "error_code": "sandbox_capacity_unavailable",
+      "message": "Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly"
+    },
+    "workers_started": [
+      {
+        "sandbox_id": "inkw0nxxgtf4bxa626199",
+        "pid": 1599
+      },
+      {
+        "sandbox_id": "ix6xqs5tcrs8s1jwnbmpz",
+        "pid": 1599
+      },
+      {
+        "sandbox_id": "i0ujs3i32bqewquyowxhc",
+        "pid": 1599
+      },
+      {
+        "sandbox_id": "ifwffn55yvutvp5nut2df",
+        "pid": 1600
+      }
+    ],
+    "half_worksets": {
+      "workers": [
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1599,
+          "utc": 1795958017.7083259
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1599,
+          "utc": 1795958017.591407
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1599,
+          "utc": 1795958018.5914085
+        },
+        {
+          "bytes": 2147483648,
+          "verified": true,
+          "pid": 1600,
+          "utc": 1795958017.972988
+        }
+      ],
+      "host": {
+        "kernel": {
+          "ksm_run": "0",
+          "overcommit_memory": "0"
+        },
+        "meminfo": {
+          "MemTotal": "12248260",
+          "MemAvailable": "2288328",
+          "SwapTotal": "0",
+          "SwapFree": "0",
+          "HugePages_Total": "0",
+          "HugePages_Rsvd": "0"
+        },
+        "firecracker_count": 4,
+        "firecracker_pss_kib": 8807444,
+        "firecracker_rss_kib": 8816160
+      },
+      "declared_gib": 16,
+      "sandbox_budget_gib": 8,
+      "ratio": 2
+    },
+    "steady_worksets": {
+      "kernel": {
+        "ksm_run": "0",
+        "overcommit_memory": "0"
+      },
+      "meminfo": {
+        "MemTotal": "12248260",
+        "MemAvailable": "2281592",
+        "SwapTotal": "0",
+        "SwapFree": "0",
+        "HugePages_Total": "0",
+        "HugePages_Rsvd": "0"
+      },
+      "firecracker_count": 4,
+      "firecracker_pss_kib": 8809216,
+      "firecracker_rss_kib": 8817932
+    },
+    "resume": {
+      "sandbox_id": "inkw0nxxgtf4bxa626199",
+      "api_mib": 4096,
+      "guest_memtotal_kib": 4025412
+    },
+    "resume_workset_preserved": {
+      "pid": 1599,
+      "bytes": 2147483648,
+      "verified": true
+    },
+    "free_pages_reclaimed": {
+      "before": {
+        "kernel": {
+          "ksm_run": "0",
+          "overcommit_memory": "0"
+        },
+        "meminfo": {
+          "MemTotal": "12248260",
+          "MemAvailable": "10066396",
+          "SwapTotal": "0",
+          "SwapFree": "0",
+          "HugePages_Total": "0",
+          "HugePages_Rsvd": "0"
+        },
+        "firecracker_count": 1,
+        "firecracker_pss_kib": 1374552,
+        "firecracker_rss_kib": 1374568
+      },
+      "after": {
+        "kernel": {
+          "ksm_run": "0",
+          "overcommit_memory": "0"
+        },
+        "meminfo": {
+          "MemTotal": "12248260",
+          "MemAvailable": "11248752",
+          "SwapTotal": "0",
+          "SwapFree": "0",
+          "HugePages_Total": "0",
+          "HugePages_Rsvd": "0"
+        },
+        "firecracker_count": 1,
+        "firecracker_pss_kib": 170444,
+        "firecracker_rss_kib": 170460
+      },
+      "guest": {
+        "bytes": 0,
+        "released": true,
+        "pid": 1599,
+        "utc": 1795958153.295663
+      },
+      "still_running": {
+        "sandbox_id": "inkw0nxxgtf4bxa626199",
+        "api_mib": 4096,
+        "guest_memtotal_kib": 4025412
+      }
+    }
+  },
+  "sandbox_ids": [
+    "inkw0nxxgtf4bxa626199",
+    "ix6xqs5tcrs8s1jwnbmpz",
+    "i0ujs3i32bqewquyowxhc",
+    "ifwffn55yvutvp5nut2df"
+  ],
+  "cleanup": [
+    {
+      "sandbox_id": "inkw0nxxgtf4bxa626199",
+      "http": 204
+    },
+    {
+      "sandbox_id": "ix6xqs5tcrs8s1jwnbmpz",
+      "http": 404
+    },
+    {
+      "sandbox_id": "i0ujs3i32bqewquyowxhc",
+      "http": 404
+    },
+    {
+      "sandbox_id": "ifwffn55yvutvp5nut2df",
+      "http": 404
+    }
+  ],
+  "independent_physical_reclaim_check": {
+    "memavailable_increase_kib": 1182356,
+    "minimum_kib": 1048576,
+    "passed": true
+  }
+}

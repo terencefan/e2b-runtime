@@ -1,0 +1,7 @@
+{
+  "acceptance_sha256": "19394aeefbb63486fba0ba3d698d8bfac346f6b03a3c6234c5774eede19b6e61",
+  "matching_source_commits": [
+    "23d0f17663fa5fc5f8e621f592557ec98a0105e9"
+  ],
+  "tightened_physical_assertion": "The archived density-reclaim receipt independently checks MemAvailable growth over 1GiB, in addition to the running acceptance assertion on PSS."
+}
