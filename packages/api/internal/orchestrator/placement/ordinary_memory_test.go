@@ -23,3 +23,18 @@ func TestOrdinaryPoolDeclarationAndPressureAdmission(t *testing.T) {
 	t.Setenv("E2B_MEMORY_BUDGET_MIB", "invalid")
 	require.False(t, NodeSatisfiesMemory(node, request, MemoryRequirement{}), "missing/invalid physical budget fails closed")
 }
+
+func TestOrdinaryPoolUsesObservedPressureNotOptimisticDeclarations(t *testing.T) {
+	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
+	t.Setenv("E2B_MEMORY_BUDGET_MIB", "8192")
+	const gib = uint64(1 << 30)
+	node := nodemanager.NewTestNode("pilot", api.NodeStatusReady, 0, 8,
+		nodemanager.WithMemoryTotalBytes(12*gib), nodemanager.WithMemoryUsedBytes(gib))
+	r := nodemanager.SandboxResources{MiBMemory: 4096}
+	for i := 0; i < 4; i++ {
+		require.True(t, NodeSatisfiesMemory(node, r, MemoryRequirement{}))
+		node.OptimisticAdd(r)
+	}
+	require.Equal(t, gib, node.Metrics().MemoryObservedUsedBytes)
+	require.False(t, NodeSatisfiesMemory(node, r, MemoryRequirement{}))
+}

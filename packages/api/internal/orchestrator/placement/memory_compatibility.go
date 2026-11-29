@@ -70,7 +70,7 @@ func MemoryAdmission(node *nodemanager.Node, resources nodemanager.SandboxResour
 		}
 		// Keep a quarter of total physical memory outside observed usage on
 		// this isolated pilot. This is a pressure guard, not an RSS guarantee.
-		return metrics.MemoryUsedBytes < metrics.MemoryTotalBytes*3/4, ""
+		return metrics.MemoryObservedUsedBytes > 0 && metrics.MemoryObservedUsedBytes < metrics.MemoryTotalBytes*3/4, ""
 	}
 
 	checkLimit := memory.Limit > 0
