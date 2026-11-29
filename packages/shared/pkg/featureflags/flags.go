@@ -666,7 +666,7 @@ var (
 	// below one count as one.
 	RemoteClusterMinConnectionsFlag = NewIntFlag("remote-cluster-min-connections", 4)
 
-	MaxSandboxesPerNode      = NewIntFlag("max-sandboxes-per-node", 200)
+	MaxSandboxesPerNode      = NewIntFlag("max-sandboxes-per-node", envIntOr("MAX_SANDBOXES_PER_NODE", 200))
 	APIIdempotencyRoutes     = NewJSONFlag("api-idempotency-routes", ldvalue.Null())
 	APIIdempotencyTTLSeconds = NewIntFlag("api-idempotency-ttl-seconds", 86400)
 	// The LD keys keep the legacy "gcloud-" prefix, but the limits apply to uploads on all storage providers.
