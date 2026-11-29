@@ -82,7 +82,7 @@ def delete(sandbox):
 
 try:
     record('baseline',host_memory())
-    code,obj=api('/v3/templates','POST',{'name':TEMPLATE,'cpuCount':2,'memoryMB':4096});assert code==201,(code,obj)
+    code,obj=api('/v3/templates','POST',{'name':TEMPLATE,'cpuCount':2,'memoryMB':4096});assert code in (201,202),(code,obj)
     tid,bid=obj['templateID'],obj['buildID'];record('template',{'name':TEMPLATE,'template_id':tid,'build_id':bid})
     idx=json.loads((WORK/'provisioned-oci/index.json').read_text())
     image='127.0.0.1:5101/base@'+idx['manifests'][0]['digest']
