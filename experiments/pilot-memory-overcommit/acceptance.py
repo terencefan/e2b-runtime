@@ -28,7 +28,7 @@ def api(path,method='GET',body=None):
 def envd(sandbox,path,body=None,stream=False):
     h={'E2b-Sandbox-Id':sandbox['sandboxID'],'E2b-Sandbox-Port':'49983',
        'X-Access-Token':sandbox['envdAccessToken']}
-    if stream:h.update({'Content-Type':'application/connect+json','Connect-Protocol-Version':'1','E2b-Username':'root'})
+    if stream:h.update({'Content-Type':'application/connect+json','Connect-Protocol-Version':'1','Authorization':'Basic '+base64.b64encode(b'root:').decode()})
     return urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:3002'+path,
         data=body,headers=h,method='POST' if body is not None else 'GET'),timeout=40)
 
