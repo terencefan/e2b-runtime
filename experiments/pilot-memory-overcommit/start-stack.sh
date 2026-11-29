@@ -28,7 +28,7 @@ chroot redisroot /usr/local/bin/redis-server --bind 127.0.0.1 --protected-mode y
 export POSTGRES_CONNECTION_STRING='postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable'
 ./migrate > logs/migrate.log 2>&1
 SEED_TEAM_API_KEY=random SEED_TEAM_API_KEY_FILE="$work/team.key" ./seed-local > logs/seed.log 2>&1
-export E2B_MEMORY_BACKING=ordinary E2B_MEMORY_BUDGET_MIB=8192
+export E2B_MEMORY_BACKING=ordinary E2B_MEMORY_BUDGET_MIB=8192 E2B_MEMORY_REPORT_FREE_PAGES=true
 export ENVIRONMENT=local REDIS_URL=127.0.0.1:6379 DEFAULT_KERNEL_VERSION=vmlinux-6.1.177_5008931 DEFAULT_FIRECRACKER_VERSION=v1.17-0.4.1
 export PPROF_PORT=6061 NODE_IP=127.0.0.1 NODE_ID=e2b-memory-pilot ORCHESTRATOR_SERVICES=orchestrator,template-manager
 export TEMPLATE_STORAGE_URL="file://$work/storage/templates" BUILD_CACHE_STORAGE_URL="file://$work/storage/build-cache"

@@ -18,3 +18,7 @@ func BudgetBytes() uint64 {
 	}
 	return n * 1024 * 1024
 }
+
+// ReportFreePages opts the isolated pool into guest-to-host reclamation.
+// It requires a freshly rebuilt template carrying the balloon device state.
+func ReportFreePages() bool { return Ordinary() && os.Getenv("E2B_MEMORY_REPORT_FREE_PAGES") == "true" }

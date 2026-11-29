@@ -234,7 +234,7 @@ func (s *ServerStore) TemplateCreate(ctx context.Context, templateRequest *templ
 	}
 
 	hugePages := !memorybacking.Ordinary()
-	freePageReporting := fcInfo.HasFreePageReporting() && s.featureFlags.BoolFlag(ctx, featureflags.FreePageReportingFlag)
+	freePageReporting := fcInfo.HasFreePageReporting() && (s.featureFlags.BoolFlag(ctx, featureflags.FreePageReportingFlag) || memorybacking.ReportFreePages())
 	freePageHinting := fcInfo.HasFreePageHinting() && featureflags.IsFreePageHintingEnabled(ctx, s.featureFlags)
 
 	childSpan.SetAttributes(
