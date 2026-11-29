@@ -80,6 +80,12 @@ def host_memory():
         except (FileNotFoundError,PermissionError,ProcessLookupError):pass
     return {'kernel':{n:Path(path).read_text().strip() for n,path in [('ksm_run','/sys/kernel/mm/ksm/run'),('overcommit_memory','/proc/sys/vm/overcommit_memory')] if Path(path).exists()},'meminfo':fields,'firecracker_count':count,'firecracker_pss_kib':pss,'firecracker_rss_kib':rss}
 
+def node_metrics():
+    req=urllib.request.Request('http://127.0.0.1:3000/nodes',headers={'X-Admin-Token':(WORK/'admin.key').read_text().strip()})
+    with urllib.request.urlopen(req,timeout=10) as r:rows=json.load(r)
+    assert len(rows)==1,len(rows)
+    return rows[0]['metrics']
+
 def create():
     return api('/sandboxes','POST',{'templateID':TEMPLATE,'timeout':1200,'allow_internet_access':False})
 
@@ -103,11 +109,21 @@ try:
             time.sleep(2)
         else:raise TimeoutError('template build timeout')
     record('build_ready',True)
+    # This local fixture combines builder and orchestrator. A ready build
+    # can still be tearing its 4GiB build VM down; it must not occupy a
+    # fifth declaration slot during the density test.
+    for _ in range(60):
+        metrics=node_metrics()
+        if metrics['allocatedMemoryBytes']==0:break
+        time.sleep(1)
+    else:raise TimeoutError('builder allocation did not drain from node accounting')
+    record('post_build_node',metrics)
     live=[]
     for i in range(4):
         code,sandbox=create();assert code==201,(code,sandbox.get('message'))
         live.append(sandbox);RESULT['sandbox_ids'].append(sandbox['sandboxID'])
         record('guest_'+str(i+1),inspect(sandbox))
+        record('placement_'+str(i+1),node_metrics())
     record('four_running',host_memory())
     code,obj=create()
     if code==201:RESULT['sandbox_ids'].append(obj['sandboxID'])
