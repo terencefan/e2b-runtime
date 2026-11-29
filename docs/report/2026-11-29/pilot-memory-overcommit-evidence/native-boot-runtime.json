@@ -1,0 +1,42 @@
+{
+  "unix": 1795964111.2009864,
+  "kernel": "6.8.0-124-generic",
+  "scope": {
+    "host": "x86-e2b-pilot",
+    "target_count": 228,
+    "sandbox_budget_gib": 456,
+    "declared_limit_gib": 912,
+    "working_set_mib": 2048,
+    "hold_seconds": 1800,
+    "original_hugepages": 233472,
+    "retained_hugepages": 0,
+    "original_main_pid": 969548,
+    "original_main_binary": "/opt/e2b/orchestrator/0.30.0+canary.main.ff1e749d7/orchestrator",
+    "restore_unix": 1795971384,
+    "native_host": true,
+    "shared_builder_temporarily_drained": true,
+    "pressure_percent": 85
+  },
+  "orchestrator_source_commit": "ad16e4cecafb05d081a924e91c47a10f2be17fd5",
+  "api_source_commit": "d242f4a63",
+  "guest_reporting_order_at_boot": 0,
+  "trim_guest_cache_before_snapshot": true,
+  "manual_runtime_cache_reclaim": false,
+  "gogc_override": null,
+  "gomemlimit_override": null,
+  "sha256": {
+    "api-overcommit": "2eb4883a5a4633a8b745e26e191808e5acb72033e3bfee88faf8cf4d124b3549",
+    "orchestrator-overcommit": "1b537227592d6c5a014f94072a7ae7e98d22804384a9624a23864fc3add66f03",
+    "firecracker": "ac6a99c9f158e2dffc5284ac00dd957abee1e36f86b788b0b0d6c07de591d963",
+    "vmlinux.bin": "9191ced12d24e6e381753a7ab12ec850877524d453eae75c20aeb176f3b5ad05",
+    "benchmark.py": "67b1f2c8f5866f71fea557148eba8831f443b97fbf8cefc71d7390f98aa7d851",
+    "worker.py": "afd12e878c2617ff8b7f2f5cf811c48c3ee9297f11aaa1105de6dfe4fd36fde8",
+    "guard.py": "a6f2e7c63df86573e6f1a8923e0f43d1427c3ea68bde8fa0dc84f2e7b57b895b",
+    "restore.py": "b0e20855326bf0bd2ad04afeb7e50149eaad884ca26bc6012ba2156239c3f1a5",
+    "cleanup-network.py": "452ad4744796238b4dec71128792e09bdf15ab983835c2187c3fff4801d152bb",
+    "start-stack.sh": "67d2b8647efc14ed5513068b22d5d9bfce9fb76c92eecbf1e91269195418bcac",
+    "local-limits.sql": "715313542ac675a4736656ec71d665bb5e55e131f81af59f7c6dbec9541eb1f9",
+    "observe.py": "56bf10106795819538033e6fab257e0c371abef87c0cd7be6f113dff73f3650d",
+    "audit-hold.py": "6c7b634440750604c5771dab70310afaac3f0f250a26cade8de5fff0b171c5dd"
+  }
+}

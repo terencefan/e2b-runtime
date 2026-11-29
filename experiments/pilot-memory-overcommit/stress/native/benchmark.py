@@ -39,7 +39,8 @@ def inspect(sandbox):
     code,obj=api('/sandboxes/'+sandbox['sandboxID']);assert code==200 and obj['memoryMB']==4096,(code,obj.get('memoryMB'))
     mem=read_file(sandbox,'/proc/meminfo').decode()
     total=int(re.search(r'^MemTotal:\s+(\d+)',mem,re.M)[1]);assert 3900000<total<4194304,total
-    return {'sandbox_id':sandbox['sandboxID'],'api_mib':obj['memoryMB'],'guest_memtotal_kib':total}
+    order=int(read_file(sandbox,'/sys/module/page_reporting/parameters/page_reporting_order').decode().strip());assert order==0,order
+    return {'sandbox_id':sandbox['sandboxID'],'api_mib':obj['memoryMB'],'guest_memtotal_kib':total,'guest_page_reporting_order':order}
 
 def start_worker(sandbox):
     worker=(WORK/'worker.py').read_text()

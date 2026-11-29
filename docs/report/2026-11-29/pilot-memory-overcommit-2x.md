@@ -84,6 +84,10 @@ API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。bu
 
 堆采样中 PrefetchTracker.Add 占约 7.3 GiB，占采样 live Go heap 82%。新增只对 ordinary 4 KiB 模式生效的稀疏分块编码，保留页索引、首次访问顺序及访问类型；hugepage 模式保持原实现。2 GiB 顺序访问分配量由 100,762,680 字节降至 4,232,456 字节，追踪字本身 4 MiB。随机/稀疏/重复/扩展访问类型等价性及 block 全量 race 检查通过。候选正在同样的 228 箱、456 GiB 预算下重测，尚未确认最终通过。 第二轮在 144 箱档位进一步核实，每箱约 100 MiB 的文件缓存/slab 可回收。单箱执行 guest `sync` 和 `drop_caches` 返回约 65 MiB 空闲 RAM，2 GiB mmap 的校验及进程身份保持。随后本轮显式对全部 228 箱执行一次同样回收；这属于本轮配置，不能把结果描述为只靠元数据压缩，不能把清 cache 当成释放应用工作集。8 GiB 宿主保护线、456 GiB 预算及 2 GiB mmap 大小保持不变。生产侧自动缓存回收控制器尚未实现。执行源代码为 [native/benchmark.py](../../../experiments/pilot-memory-overcommit/stress/native/benchmark.py)。
 
+第二轮随后主动停止，记录为 incomplete：全部 228 箱运行，216 箱已完成工作集，未开始最终稳态。所有 228 箱均经 API 删除成功。guest 参数最初为 order 9；单箱运行时写 0 后没有观察到预期 PSS 下降，因此不把运行时改参当作设备已采用 4 KiB 报告的证据。
+
+第三轮使用源码 `ad16e4cec` 的新构建：在模板 kernel cmdline 设置 `page_reporting.page_reporting_order=0`，并启用 `E2B_MEMORY_TRIM_GUEST_CACHE=true` 复用有界 pre-pause sync/drop-caches，形成可复用的新模板。模板 server、Firecracker、memorybacking 全量相关测试已通过。压测程序新增逐箱核对报告参数为 0；本轮不执行额外运行时缓存清理或改参，仍需完成 228 箱和 30 分钟验证。
+
 ## 建议
 
 验收结果应分别报告声明额度比例、实际驻留量、物理余量和性能。全机放量时重新确定可用物理预算，保留 OS、VMM、缓存和突发余量，不能直接以全部 MemTotal 为 sandbox 预算。共享库、旧模板跨 backing 恢复及 Production 升级不由这次隔离试点自动覆盖。
