@@ -41,7 +41,8 @@ metadata:
   namespace: canary-terencefan
 data:
   scope.json: '{"namespace": "e2b", "service": "e2b-api", "service_uid": "efa38332-1cca-4df8-b274-b1e37fdecb03",
-    "original_target": 8080, "maintenance_target": 65530, "restore_after_unix": 1795970605,
+    "original_target": 8080, "maintenance_target": 65530, "runtime_deadline_unix":
+    1795970507, "host_restore_unix": 1795970627, "restore_after_unix": 1795970747,
     "pilot_ip": "10.140.52.191", "pilot_node_id": "d9f88639-5b16-8260-a4ff-8881640acfe2",
     "original_hugepages": 233472, "retained_hugepages": 32768, "vm_gib": 400, "sandbox_budget_gib":
     300, "target_count": 150, "cpu_count": 128, "pressure_percent": 85}'
