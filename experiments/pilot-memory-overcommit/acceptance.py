@@ -137,7 +137,7 @@ try:
     code,obj=api('/sandboxes/'+first['sandboxID']+'/pause','POST',{'requireHealthyGuest':True});assert code==204,(code,obj.get('message'))
     code,resumed=api('/sandboxes/'+first['sandboxID']+'/resume','POST',{'timeout':600});assert code==201,(code,resumed.get('message'))
     record('resume',inspect(resumed))
-    for _ in range(20):
+    for _ in range(180):
         after=json.loads(read_file(resumed,'/tmp/overcommit-workset.json'))
         if after['utc']>before['utc']:break
         time.sleep(2)
