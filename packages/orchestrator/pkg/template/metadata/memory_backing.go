@@ -5,6 +5,9 @@ import "fmt"
 // WithMemoryBacking records the VM's actual backing when a snapshot is made.
 func (t Template) WithMemoryBacking(hugePages bool) Template {
 	t.MemoryBacking = "ordinary"
+	if t.Version <= DeprecatedVersion {
+		t.Version = DeprecatedVersion + 1
+	}
 	if hugePages {
 		t.MemoryBacking = "hugepages"
 	}

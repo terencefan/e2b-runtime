@@ -138,7 +138,7 @@ func baseLayerKey(indexVersion, provisionVersion, baseSource string, buildContex
 	// A reporting snapshot must contain the post-registration guest setup;
 	// earlier ordinary snapshots can carry the driver's default order9.
 	if !buildContext.Config.HugePages && buildContext.Config.FreePageReporting {
-		keys = append(keys, "ordinary-reporting:postregister-order0-v1")
+		keys = append(keys, "ordinary-reporting:postregister-order0-backing-v2")
 	}
 
 	// Contributes only when set, so builds without a template keep their cached layers.

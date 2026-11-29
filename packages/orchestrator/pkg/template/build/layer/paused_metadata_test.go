@@ -23,3 +23,11 @@ func TestPausedLayerMetadata(t *testing.T) {
 	assert.Equal(t, "0.5.12", got.RunningEnvdVersion)
 	assert.Equal(t, meta.WithRunningEnvdVersion("0.5.12"), got, "only the recorded envd version is taken from the pause")
 }
+
+func TestPausedLayerCarriesActualMemoryBacking(t *testing.T) {
+	meta := metadata.Template{Version: metadata.CurrentVersion}
+	paused := meta.WithMemoryBacking(false)
+	got := pausedLayerMetadata(meta, &sandbox.Snapshot{Metadata: paused})
+	assert.NoError(t, got.ValidateMemoryBacking(true))
+	assert.Error(t, got.ValidateMemoryBacking(false))
+}

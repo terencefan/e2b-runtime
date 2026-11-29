@@ -34,3 +34,12 @@ func TestMemoryBackingSurvivesSnapshotRewrites(t *testing.T) {
 	// FROM-template cold boots produce a new backing; the old one is not inherited.
 	require.Empty(t, base.BasedOn(FromTemplate{BuildID: "parent"}).MemoryBacking)
 }
+
+func TestLegacyDerivedOrdinaryBackingSurvivesDecoder(t *testing.T) {
+	original := (Template{Version: DeprecatedVersion}).WithMemoryBacking(false)
+	reader, err := serialize(original)
+	require.NoError(t, err)
+	decoded, err := deserialize(reader)
+	require.NoError(t, err)
+	require.NoError(t, decoded.ValidateMemoryBacking(true))
+}
