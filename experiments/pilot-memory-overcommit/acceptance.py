@@ -70,7 +70,7 @@ while time.monotonic()<end:
         return msg['event']['start']['pid']
 
 def host_memory():
-    fields=dict(re.findall(r'^(MemTotal|MemAvailable|HugePages_Total|HugePages_Rsvd|SwapTotal|SwapFree):\s+(\d+)',Path('/proc/meminfo').read_text(),re.M))
+    fields=dict(re.findall(r'^(MemTotal|MemAvailable|HugePages_Total|HugePages_Rsvd|SwapTotal|SwapFree|Shmem):\s+(\d+)',Path('/proc/meminfo').read_text(),re.M))
     pss=0;rss=0;count=0
     for proc in Path('/proc').iterdir():
         if not proc.name.isdigit():continue
@@ -175,9 +175,9 @@ try:
         for _ in range(60):
             status=json.loads(read_file(resumed,'/tmp/overcommit-workset.json'))
             current=host_memory()
-            if status.get('released') and before_release['firecracker_pss_kib']-current['firecracker_pss_kib'] > 1024*1024:break
+            if status.get('released') and before_release['firecracker_pss_kib']-current['firecracker_pss_kib'] > 1024*1024 and int(current['meminfo']['MemAvailable'])-int(before_release['meminfo']['MemAvailable']) > 1024*1024:break
             time.sleep(2)
-        else:raise TimeoutError('guest free pages did not reclaim at least 1GiB of host PSS')
+        else:raise TimeoutError('guest free pages did not reclaim at least 1GiB of host PSS and actual available physical RAM')
         record('free_pages_reclaimed',{'before':before_release,'after':current,'guest':status,'still_running':inspect(resumed)})
 
     RESULT['status']='passed'
