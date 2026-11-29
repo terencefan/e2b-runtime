@@ -5,7 +5,7 @@
 
 ## 侦察结论
 
-目标为 sandbox 启动即有 4 GiB，完整声明 RAM 总和最多为物理 sandbox 预算的两倍，假设平均使用率约 50%。这不同于 1 GiB 起步、按需增长到 4 GiB。本次已在 x86-e2b-pilot 上的独立 KVM 环境验收，不修改共享 Production API 或数据库。
+目标为 sandbox 启动即有 4 GiB，完整声明 RAM 总和最多为物理 sandbox 预算的两倍，假设平均使用率约 50%。这不同于 1 GiB 起步、按需增长到 4 GiB。小规模机制验证已在 x86-e2b-pilot 的独立 KVM 环境完成；随后按用户明确目标启动原生宿主机 228 箱压力验收，不修改共享 Production API 或数据库。
 
 已验证普通页固定模板构建、4 个 4 GiB 实例并存、第 5 个请求容量拒绝、每箱 2 GiB 实际工作集、暂停恢复及运行中物理内存回收。真实物理压力准入、已有实例存活及释放压力后的恢复创建也已通过。
 
@@ -14,6 +14,8 @@
 使用 [acceptance.py](../../../experiments/pilot-memory-overcommit/acceptance.py) 经真实 E2B API 构建固定 4096 MiB 模板，创建实例并读取 API 和 guest `/proc/meminfo`。每个实例随后写入 2 GiB 匿名数据，每 4 KiB 页保存可校验内容，循环校验并记录 guest 时间戳。通过 Firecracker PSS/RSS、可用物理 RAM、大页计数及 swap 交叉核验。使用独立 [pressure.py](../../../experiments/pilot-memory-overcommit/pressure.py) 验证实际驻留压力下的准入拒绝及释放后的恢复。
 
 ## 范围
+
+### 已完成的小规模机制验证
 
 试验在 x86-e2b-pilot 的嵌套 KVM VM 内，VM 物理内存 12 GiB，外层 cgroup MemoryMax 15 GiB、CPUQuota 400%，有有限运行时间。为 sandbox 声明准入定义 8 GiB 物理预算，另外留出 4 GiB 给 guest 宿主 OS、VMM 和缓存等开销。声明上限 16 GiB，四个 4 GiB VM，超过此嵌套 VM 的物理 RAM。
 
@@ -66,9 +68,19 @@ API 和 orchestrator 仅在独立环境设置 `E2B_MEMORY_BACKING=ordinary`。bu
 
 真实物理压力回执已归档。4 KiB 页首次写入触发 UFFD 的成本明显，四箱各写入并校验 2 GiB 从 13:09:34 到 13:13:40 UTC，约 246 秒。此结果来自 4 vCPU 的嵌套 KVM，不作为整机或 Production 性能承诺。
 
-### 收尾状态
+### 小规模验证收尾状态
 
 试验 sandbox 均已销毁，独立数据库正常关闭，外层试验 VM 停止。试验磁盘和构建制品保留用于复现，不占用运行内存。现网 Pilot 复查为 Ready，版本仍为 0.30.0+canary.main.ff1e749d7，原有大页池 233472 页、额外大页额度 0、maxSandboxes=200。原有默认池未切换到此实验模式。
+
+### 原生 228 箱压力验收进行中
+
+最终目标固定为 228 个 sandbox，每箱启动 4096 MiB、实际写入并持续校验 2048 MiB，全部满载后保持 1800 秒。物理 sandbox 预算 456 GiB，声明额度 912 GiB。150 箱嵌套方案已废弃，其执行脚本已删除。
+
+原生 Pilot 上原任务已排空，原 Nomad Job 保留，客户端暂时停止；释放原 233472 个大页，由独立普通页运行时承载测试。测试 API、PostgreSQL、Redis、模板存储和镜像均隔离，新增私有端口限制为 loopback。原共享 builder 暂时不可承接新任务。独立三小时恢复定时器已启用；物理可用内存低于 8 GiB 时冻结本次 VMM 并触发恢复。恢复必须重新核验原版本、原大页数量和健康状态，不能以定时器已设置代替恢复完成。
+
+执行顺序为先创建 228 个空载箱并检查第 229 个拒绝，再按 48、96、144、192、216、228 箱逐级实际写入。空载数量不是最终通过证据。全部工作集就绪后才开始 30 分钟计时；随后保持 228 箱存活，释放 32 箱工作集验证物理内存归还，再重新写满。物理压力准入为 85%，实例数量上限 256，隔离租户数量配额 512，从而不让默认 200/100 数量限制混淆两倍内存额度。
+
+当前仅表示测试已启动，尚未确认 228 箱满工作集或 30 分钟通过。执行源代码为 [native/benchmark.py](../../../experiments/pilot-memory-overcommit/stress/native/benchmark.py)。
 
 ## 建议
 
