@@ -1,0 +1,154 @@
+{
+  "status": "failed",
+  "error": "RuntimeError: host safety guard aborted test",
+  "target": {
+    "count": 228,
+    "guest_mib": 4096,
+    "working_set_mib": 2048,
+    "budget_gib": 456,
+    "hold_seconds": 1800
+  },
+  "declared_limit_gib": 912,
+  "created_count": 228,
+  "quota_229": {
+    "http": 503,
+    "error_code": "sandbox_capacity_unavailable",
+    "message": "Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly"
+  },
+  "completed_working_set_count": 216,
+  "ramp_phases": [
+    {
+      "unix": 1795968108.203372,
+      "utc": "2026-11-29T16:01:48.203372+00:00",
+      "verified_count": 48,
+      "payload_gib": 96,
+      "vmm_pss_gib": 111.34399795532227,
+      "host_available_gib": 377.24604415893555
+    },
+    {
+      "unix": 1795968712.566885,
+      "utc": "2026-11-29T16:11:52.566885+00:00",
+      "verified_count": 96,
+      "payload_gib": 192,
+      "vmm_pss_gib": 210.69452667236328,
+      "host_available_gib": 277.40997314453125
+    },
+    {
+      "unix": 1795969327.341175,
+      "utc": "2026-11-29T16:22:07.341175+00:00",
+      "verified_count": 144,
+      "payload_gib": 288,
+      "vmm_pss_gib": 309.5356101989746,
+      "host_available_gib": 178.10645294189453
+    },
+    {
+      "unix": 1795969952.543055,
+      "utc": "2026-11-29T16:32:32.543055+00:00",
+      "verified_count": 192,
+      "payload_gib": 384,
+      "vmm_pss_gib": 408.3845405578613,
+      "host_available_gib": 78.65585327148438
+    },
+    {
+      "unix": 1795970284.651057,
+      "utc": "2026-11-29T16:38:04.651057+00:00",
+      "verified_count": 216,
+      "payload_gib": 432,
+      "vmm_pss_gib": 457.8494682312012,
+      "host_available_gib": 28.79993438720703
+    }
+  ],
+  "last_pre_abort_progress": {
+    "unix": 1795970388.683486,
+    "status": {
+      "status": "running",
+      "error": null,
+      "count": 228,
+      "phases": [
+        "working_set_ramp_48",
+        "working_set_ramp_96",
+        "working_set_ramp_144",
+        "working_set_ramp_192",
+        "working_set_ramp_216"
+      ],
+      "latest": {
+        "count": 216
+      },
+      "last_phase_available_gib": 28.8,
+      "last_phase_pss_gib": 457.85,
+      "host_available_gib": 13.28,
+      "oom_kill_delta": 0,
+      "sandbox_oom_kill_delta": 0,
+      "quota_229": {
+        "http": 503,
+        "error_code": "sandbox_capacity_unavailable",
+        "message": "Failed to place sandbox: not enough capacity for the requested resources right now, please retry shortly"
+      },
+      "abort": null
+    },
+    "workers": {
+      "ramp_limit": 228,
+      "previous_verified": 216,
+      "verified": 216,
+      "written_mib": 456960,
+      "unreadable": 0,
+      "errors": [],
+      "loadavg": "104.86 112.43 122.34 36/6524 1311896",
+      "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=22716829\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=22660176"
+    }
+  },
+  "abort": {
+    "unix": 1795970426.5469627,
+    "utc": "2026-11-29T16:40:26.546963+00:00",
+    "available_gib": 7.799736022949219,
+    "reason": "host MemAvailable below 8GiB",
+    "stopped_owned_vmm_count": 228
+  },
+  "hold_started": false,
+  "hold_completed": false,
+  "full_load_residency_audit_executed": false,
+  "release_regrow_executed": false,
+  "host_oom_kill_delta": 0,
+  "sandbox_cgroup_max_events": {
+    "oom": 0,
+    "oom_kill": 0,
+    "high": 0,
+    "max": 0
+  },
+  "api_cleanup": {
+    "attempts": 228,
+    "all_ended_with_url_error": true,
+    "reason": "Emergency recovery stopped the API; independent recovery terminated all owned VMMs instead"
+  },
+  "restoration": {
+    "receipt": "native-final-recovery.json",
+    "stopped_units_receipt": "native-experiment-stopped.json",
+    "pilot_ready": true
+  },
+  "archives": {
+    "native-compact-cache-run.json.gz": {
+      "uncompressed_sha256": "5b3a795bab3742e65a0e75510f37a21b63bfe508f646e8aac38244340d6e27d8",
+      "compressed_sha256": "7cd96a47dd0fe1004cfc3df9e1e493e4ed455781cc29ba17c44c1698fb82fda8",
+      "uncompressed_bytes": 336527,
+      "compressed_bytes": 25319
+    },
+    "native-demand-only-run.json.gz": {
+      "uncompressed_sha256": "baeeaecfad7eb49ad17ccf0b211f7ead323a72065368e30b193e0a244ec039eb",
+      "compressed_sha256": "8873608134f8f0223621e814e9afc60893c9101a12444e53a37cef946b2a6835",
+      "uncompressed_bytes": 214903,
+      "compressed_bytes": 18777
+    },
+    "native-original-run.json.gz": {
+      "uncompressed_sha256": "bdcda3cc338591a1a9826bf1744424f10a707f7fb0c45c832e93ccc3306cf25f",
+      "compressed_sha256": "d8f1f0af1de2b3efca72a170afbc3042e0a860d36b23d9bdfa56a73884079ea0",
+      "uncompressed_bytes": 122782,
+      "compressed_bytes": 12981
+    },
+    "native-postregister-cache-run.json.gz": {
+      "uncompressed_sha256": "7be74e27e3aa041ab30344127c7f914b0392cf4b3b57c2265cf5612e91731cca",
+      "compressed_sha256": "f17d7cb73840138772ab147da71b96b1f1fb0e5c08bcedc2ed4433e6cfb4a83f",
+      "uncompressed_bytes": 717188,
+      "compressed_bytes": 57316
+    }
+  }
+}

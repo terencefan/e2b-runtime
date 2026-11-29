@@ -1,0 +1,17 @@
+{
+  "unix": 1795970603.7247612,
+  "all_experiment_units_inactive": true,
+  "nomad_client_active": true,
+  "units": {
+    "e2b-native-pressure-rollback.timer": "inactive",
+    "e2b-native-pressure-rollback-5.timer": "inactive",
+    "e2b-native-pressure-observe.service": "inactive",
+    "e2b-native-pressure-audit.service": "inactive",
+    "e2b-native-pressure-spec-audit.service": "failed",
+    "e2b-native-pressure-guard.service": "failed",
+    "e2b-native-pressure-registry.service": "inactive",
+    "e2b-native-pressure-cache-controller.service": "inactive",
+    "e2b-native-pressure-benchmark.service": "failed",
+    "e2b-pilot-native-pressure.service": "inactive"
+  }
+}
