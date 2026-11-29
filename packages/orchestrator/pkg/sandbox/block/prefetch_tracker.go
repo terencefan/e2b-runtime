@@ -65,7 +65,7 @@ func NewPrefetchTracker(blockSize int64) *PrefetchTracker {
 	if blockSize == 4096 && memorybacking.Ordinary() {
 		t.compact = make(map[uint64]*prefetchChunk)
 	}
-	t.isTracking.Store(true)
+	t.isTracking.Store(!memorybacking.DemandOnly())
 
 	return t
 }

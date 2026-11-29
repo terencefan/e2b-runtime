@@ -40,3 +40,7 @@ func PressurePercent() uint64 {
 // TrimGuestCache opts the isolated pool into the existing pre-pause guest
 // sync/drop-caches chain, including snapshots used to build fresh templates.
 func TrimGuestCache() bool { return Ordinary() && os.Getenv("E2B_MEMORY_TRIM_GUEST_CACHE") == "true" }
+
+// DemandOnly trades resume prefetch and its access trace for density in the
+// isolated pool. All guest data still faults through the normal backing path.
+func DemandOnly() bool { return Ordinary() && os.Getenv("E2B_MEMORY_DEMAND_ONLY") == "true" }

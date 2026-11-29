@@ -1640,3 +1640,13 @@ client is running. Child VMMs are not assumed to remain in the stack cgroup.
 
 This mode is experimental. A checked-in target is not a completed result;
 consult `docs/report/2026-11-29/pilot-memory-overcommit-2x.md` and its receipts.
+
+For density tests, `E2B_MEMORY_DEMAND_ONLY=true` disables memory prefetch and
+its optional access trace in the ordinary pool. Dirty/removed tracking and
+on-demand reads remain active, so snapshot contents and application memory are
+unchanged. Ordinary NBD connections use64KiB staging buffers; large write
+payloads already have separate request-sized storage. Legacy connections retain
+4MiB staging. The native density fixture bounds the orchestrator's Go heap goal
+with GOGC10 and GOMEMLIMIT2GiB, trading CPU work for lower runtime overhead.
+The pressure cache controller remains an experimental probe: its216-guest sweep
+preserved the data but did not provide enough physical headroom in that run.

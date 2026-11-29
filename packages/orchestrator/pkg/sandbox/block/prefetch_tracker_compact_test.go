@@ -9,6 +9,7 @@ import (
 )
 
 func TestCompactPrefetchMatchesLegacy(t *testing.T) {
+	t.Setenv("E2B_MEMORY_DEMAND_ONLY", "")
 	t.Setenv("E2B_MEMORY_BACKING", "")
 	legacy := NewPrefetchTracker(4096)
 	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
@@ -33,6 +34,7 @@ func TestCompactPrefetchMatchesLegacy(t *testing.T) {
 }
 
 func TestCompactPrefetchWorkingSetBudget(t *testing.T) {
+	t.Setenv("E2B_MEMORY_DEMAND_ONLY", "")
 	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
 	tracker := NewPrefetchTracker(4096)
 	const pages = 2 * 1024 * 1024 * 1024 / 4096
@@ -64,4 +66,17 @@ func BenchmarkPrefetchTrackingHalfGuest(b *testing.B) {
 			}
 		})
 	}
+}
+
+func TestDemandOnlyDoesNotRetainAccessTrace(t *testing.T) {
+	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
+	t.Setenv("E2B_MEMORY_DEMAND_ONLY", "true")
+	tracker := NewPrefetchTracker(4096)
+	for i := 0; i < 524288; i++ {
+		tracker.Add(int64(i)*4096, Write)
+	}
+	data := tracker.PrefetchData()
+	require.Empty(t, data.BlockEntries)
+	require.Empty(t, tracker.compact)
+	require.Equal(t, int64(4096), data.BlockSize)
 }

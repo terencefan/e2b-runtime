@@ -32,7 +32,7 @@ export POSTGRES_CONNECTION_STRING='postgres://postgres@127.0.0.1:15432/postgres?
 ./migrate > logs/migrate.log 2>&1
 SEED_TEAM_API_KEY=random SEED_TEAM_API_KEY_FILE="$work/team.key" ./seed-local > logs/seed.log 2>&1
 chroot --userspec=70:70 pgroot /usr/local/bin/psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -v ON_ERROR_STOP=1 < local-limits.sql
-export E2B_MEMORY_BACKING=ordinary E2B_MEMORY_BUDGET_MIB=466944 E2B_MEMORY_PRESSURE_PERCENT=85 E2B_MEMORY_REPORT_FREE_PAGES=true E2B_MEMORY_TRIM_GUEST_CACHE=true
+export E2B_MEMORY_BACKING=ordinary E2B_MEMORY_BUDGET_MIB=466944 E2B_MEMORY_PRESSURE_PERCENT=85 E2B_MEMORY_REPORT_FREE_PAGES=true E2B_MEMORY_TRIM_GUEST_CACHE=true E2B_MEMORY_DEMAND_ONLY=true
 export ENVIRONMENT=local REDIS_URL=127.0.0.1:16379 DEFAULT_KERNEL_VERSION=vmlinux-6.1.177_5008931 DEFAULT_FIRECRACKER_VERSION=v1.17-0.4.1
 export PPROF_PORT=6061 NODE_IP=127.0.0.1 NODE_ID=e2b-pilot-native-pressure ORCHESTRATOR_SERVICES=orchestrator,template-manager
 export TEMPLATE_STORAGE_URL="file://$work/storage/templates" BUILD_CACHE_STORAGE_URL="file://$work/storage/build-cache"
@@ -41,7 +41,7 @@ export FIRECRACKER_VERSIONS_DIR="$work/fc-versions" HOST_KERNELS_DIR="$work/fc-k
 export HOST_ENVD_PATH="$work/envd" ORCHESTRATOR_BASE_PATH="$work/orchester" SANDBOX_DIR="$work/sandboxes"
 export NETWORK_VETH_PREFIX=ps- NETWORK_VERSION=1 MAX_SANDBOXES_PER_NODE=256 MAX_STARTING_INSTANCES_PER_NODE=8 NETWORK_REUSED_SLOTS_POOL_SIZE=256 NBD_POOL_SIZE=256
 export CREATE_HUGEPAGE_ADMISSION=false CREATE_MEMORY_REFUSAL=true PAUSE_ADMISSION_DISK_HEADROOM_MIB=1024
-./orchestrator-overcommit > logs/orchestrator.log 2>&1 &
+GOGC=10 GOMEMLIMIT=2GiB ./orchestrator-overcommit > logs/orchestrator.log 2>&1 &
 for attempt in {1..40}; do curl -fsS http://127.0.0.1:5008/health >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS http://127.0.0.1:5008/health >/dev/null
 export PPROF_PORT=6060 NODE_ID=e2b-pilot-native-pressure-api SERVICE_DISCOVERY_PROVIDER=local LOCAL_ORCHESTRATOR_ADDRESS=127.0.0.1:5008

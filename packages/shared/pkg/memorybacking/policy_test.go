@@ -37,3 +37,19 @@ func TestTrimGuestCacheIsOptIn(t *testing.T) {
 		t.Fatal("cache trimming must remain optional")
 	}
 }
+
+func TestDemandOnlyIsIsolated(t *testing.T) {
+	t.Setenv("E2B_MEMORY_DEMAND_ONLY", "true")
+	t.Setenv("E2B_MEMORY_BACKING", "")
+	if DemandOnly() {
+		t.Fatal("legacy prefetch policy changed")
+	}
+	t.Setenv("E2B_MEMORY_BACKING", "ordinary")
+	if !DemandOnly() {
+		t.Fatal("density opt-in missing")
+	}
+	t.Setenv("E2B_MEMORY_DEMAND_ONLY", "false")
+	if DemandOnly() {
+		t.Fatal("default ordinary trace must remain available")
+	}
+}
