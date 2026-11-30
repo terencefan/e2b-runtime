@@ -1542,3 +1542,13 @@ allocation discovery. The production builder service is isolated from Pilot.
 The native Pilot experiment's kill-all recovery guard is not a production
 memory-protection policy; production host limits and rollback are deployed by
 the owning infrastructure automation.
+
+Shared-DB APIs also partition background build recovery, not just tag lookup.
+`E2B_BUILD_RECOVERY_TAG_PREFIX` positively selects production assignments and
+`E2B_BUILD_RECOVERY_EXCLUDE_TAG_PREFIX` excludes them from Pilot recovery.
+The SQL applies before adopting both unassigned pending and running builds,
+using literal prefix matching. Every API sharing the database must configure
+its scope; an unscoped legacy API can otherwise fail a foreign build whose
+builder it cannot discover. Direct dispatch remains on each pool's builders.
+Offline managed workers can set `MAX_SANDBOXES_PER_NODE` as their fallback;
+without it the existing 200-instance fallback remains unchanged.

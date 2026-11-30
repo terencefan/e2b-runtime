@@ -6,6 +6,14 @@ JOIN public.active_envs e ON e.id = eba.env_id
 JOIN public.teams t ON e.team_id = t.id
 WHERE b.status_group IN ('pending', 'in_progress')
   AND e.source = 'template'
+  AND (sqlc.narg('tag_prefix')::text IS NULL OR EXISTS (
+    SELECT 1 FROM public.env_build_assignments owned
+    WHERE owned.build_id=b.id AND starts_with(owned.tag, sqlc.narg('tag_prefix')::text)
+  ))
+  AND (sqlc.narg('exclude_tag_prefix')::text IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.env_build_assignments foreign_pool
+    WHERE foreign_pool.build_id=b.id AND starts_with(foreign_pool.tag, sqlc.narg('exclude_tag_prefix')::text)
+  ))
 ORDER BY b.id, b.created_at DESC;
 
 -- name: GetInProgressTemplateBuildsByTeam :one
