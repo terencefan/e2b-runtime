@@ -9,6 +9,7 @@ import (
 	"github.com/e2b-dev/infra/packages/db/pkg/types"
 	"github.com/e2b-dev/infra/packages/shared/pkg/grpc/orchestrator"
 	sbxlogger "github.com/e2b-dev/infra/packages/shared/pkg/logger/sandbox"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 )
 
 func NewSandbox(
@@ -229,7 +230,7 @@ func (s Sandbox) ToNodeSandbox() NodeSandbox {
 		StartTime:   s.StartTime,
 		VCpu:        s.VCpu,
 		RamMB:       s.RamMB,
-		HugePages:   true,
+		HugePages:   !memorybacking.Ordinary(),
 	}
 }
 

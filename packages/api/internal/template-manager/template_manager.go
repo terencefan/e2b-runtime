@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"sync"
 	"time"
 
@@ -107,7 +108,7 @@ func (tm *TemplateManager) BuildsStatusPeriodicalSync(ctx context.Context) {
 			return
 		case <-ticker.C:
 			dbCtx, dbxCtxCancel := context.WithTimeout(ctx, 5*time.Second)
-			buildsRunning, err := tm.sqlcDB.GetInProgressTemplateBuilds(dbCtx)
+			buildsRunning, err := tm.sqlcDB.GetInProgressTemplateBuilds(dbCtx, buildRecoveryScope())
 			if err != nil {
 				logger.L().Error(ctx, "Error getting running builds for periodical sync", zap.Error(err))
 				dbxCtxCancel()
@@ -290,4 +291,19 @@ func (tm *TemplateManager) GetStatus(ctx context.Context, buildID uuid.UUID, tem
 			BuildID: buildID.String(), TemplateID: templateID,
 		},
 	)
+}
+
+// buildRecoveryScope limits adoption of shared-DB builds, including unassigned
+// pending rows, to this API's template namespace. Direct dispatch is unchanged.
+func buildRecoveryScope() queries.GetInProgressTemplateBuildsParams {
+	include := os.Getenv("E2B_BUILD_RECOVERY_TAG_PREFIX")
+	exclude := os.Getenv("E2B_BUILD_RECOVERY_EXCLUDE_TAG_PREFIX")
+	var includePtr, excludePtr *string
+	if include != "" {
+		includePtr = &include
+	}
+	if exclude != "" {
+		excludePtr = &exclude
+	}
+	return queries.GetInProgressTemplateBuildsParams{TagPrefix: includePtr, ExcludeTagPrefix: excludePtr}
 }

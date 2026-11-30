@@ -27,6 +27,7 @@ import (
 	"github.com/e2b-dev/infra/packages/shared/pkg/featureflags"
 	"github.com/e2b-dev/infra/packages/shared/pkg/id"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/telemetry"
 	"github.com/e2b-dev/infra/packages/shared/pkg/utils"
 )
@@ -142,6 +143,11 @@ func registerBuild(
 	if len(tags) == 0 {
 		tags = []string{id.DefaultTag}
 	}
+	scopedTags := make([]string, len(tags))
+	for i, tag := range tags {
+		scopedTags[i] = memorybacking.ScopedTemplateTag(tag)
+	}
+	tags = scopedTags
 
 	// This is a simple implementation of concurrency limit
 	// It does not guarantee that the limit is not exceeded, but it should be good enough for now (considering overall low number of total builds)

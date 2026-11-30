@@ -18,6 +18,7 @@ import (
 
 	"github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/envd"
 	"github.com/e2b-dev/infra/packages/shared/pkg/featureflags"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/utils"
 )
 
@@ -119,6 +120,10 @@ func (s *Sandbox) bestEffortReclaim(ctx context.Context, skipEnvdHeapCollapse bo
 	}
 
 	cfg := featureflags.GetReclaimConfig(ctx, s.featureFlags)
+	if memorybacking.TrimGuestCache() {
+		cfg.Sync = max(cfg.Sync, 5*time.Second)
+		cfg.DropCaches = max(cfg.DropCaches, 3*time.Second)
+	}
 	script, timeout := s.buildReclaimScript(cfg)
 	if script == "" {
 		return

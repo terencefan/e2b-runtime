@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"io/fs"
 	"maps"
 	"net/http"
@@ -596,6 +597,11 @@ func (s *Server) pinTemplateWithProfile(ctx context.Context, buildID string, isS
 
 		return nil, metadata.Template{}, nil, nil, fmt.Errorf("failed to read template metadata: %w", err)
 	}
+	if err := meta.ValidateMemoryBacking(memorybacking.Ordinary()); err != nil {
+		release()
+		return nil, metadata.Template{}, nil, nil, status.Error(codes.FailedPrecondition, err.Error())
+	}
+
 	profile, err := meta.ServingGuestProfile(ctx, s.featureFlags)
 	if err != nil {
 		release()
@@ -621,7 +627,7 @@ func sandboxConfigOf(api *orchestrator.SandboxConfig, firecracker fc.Config) (*s
 		ConfiguredVmVcpus: api.GetMaxVcpus(),
 		RamMB:             api.GetRamMb(),
 		TotalDiskSizeMB:   api.GetTotalDiskSizeMb(),
-		HugePages:         true,
+		HugePages:         !memorybacking.Ordinary(),
 
 		Network: proto.CloneOf(api.GetNetwork()),
 

@@ -309,9 +309,10 @@ func (lb *LayerExecutor) PauseAndUpload(
 }
 
 // pausedLayerMetadata is the metadata a paused layer hands the next phase: meta
-// with the envd version the pause recorded (RunningEnvdVersion), which
+// with the actual memory backing and envd version the pause recorded, which
 // NewVersionTemplate drops and the build's result reads.
 func pausedLayerMetadata(meta metadata.Template, snapshot *sandbox.Snapshot) metadata.Template {
+	meta.MemoryBacking = snapshot.Metadata.MemoryBacking
 	return meta.WithRunningEnvdVersion(snapshot.Metadata.RunningEnvdVersion)
 }
 

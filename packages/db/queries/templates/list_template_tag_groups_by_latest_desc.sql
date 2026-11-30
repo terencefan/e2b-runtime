@@ -17,11 +17,12 @@ WITH scored AS (
     FROM public.env_build_assignments eba
     JOIN public.env_builds eb ON eb.id = eba.build_id
     WHERE eba.env_id = sqlc.arg(template_id)::text
+      AND (sqlc.narg(tag_prefix)::text IS NULL OR starts_with(eba.tag, sqlc.narg(tag_prefix)::text))
       AND eb.status_group = 'ready'
       -- tags and search input are lowercased on write, so matching is case-insensitive
       AND (
           sqlc.arg(search)::text = ''
-          OR strpos(eba.tag, sqlc.arg(search)::text) > 0
+          OR strpos(substr(eba.tag, length(COALESCE(sqlc.narg(tag_prefix)::text,''))+1), sqlc.arg(search)::text) > 0
       )
 ),
 tag_window AS (

@@ -2,6 +2,7 @@ package placement
 
 import (
 	"context"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"maps"
 	"time"
 
@@ -123,7 +124,7 @@ func placeSandbox(
 	resources := nodemanager.SandboxResources{
 		CPUs:      sbxRequest.GetSandbox().GetVcpu(),
 		MiBMemory: sbxRequest.GetSandbox().GetRamMb(),
-		HugePages: true,
+		HugePages: !memorybacking.Ordinary(),
 	}
 
 	var node *nodemanager.Node

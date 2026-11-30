@@ -62,8 +62,21 @@ JOIN public.active_envs e ON e.id = eba.env_id
 JOIN public.teams t ON e.team_id = t.id
 WHERE b.status_group IN ('pending', 'in_progress')
   AND e.source = 'template'
+  AND ($1::text IS NULL OR EXISTS (
+    SELECT 1 FROM public.env_build_assignments owned
+    WHERE owned.build_id=b.id AND starts_with(owned.tag, $1::text)
+  ))
+  AND ($2::text IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.env_build_assignments foreign_pool
+    WHERE foreign_pool.build_id=b.id AND starts_with(foreign_pool.tag, $2::text)
+  ))
 ORDER BY b.id, b.created_at DESC
 `
+
+type GetInProgressTemplateBuildsParams struct {
+	TagPrefix        *string
+	ExcludeTagPrefix *string
+}
 
 type GetInProgressTemplateBuildsRow struct {
 	TeamClusterID *uuid.UUID
@@ -71,8 +84,8 @@ type GetInProgressTemplateBuildsRow struct {
 	EnvBuild      EnvBuild
 }
 
-func (q *Queries) GetInProgressTemplateBuilds(ctx context.Context) ([]GetInProgressTemplateBuildsRow, error) {
-	rows, err := q.db.Query(ctx, getInProgressTemplateBuilds)
+func (q *Queries) GetInProgressTemplateBuilds(ctx context.Context, arg GetInProgressTemplateBuildsParams) ([]GetInProgressTemplateBuildsRow, error) {
+	rows, err := q.db.Query(ctx, getInProgressTemplateBuilds, arg.TagPrefix, arg.ExcludeTagPrefix)
 	if err != nil {
 		return nil, err
 	}

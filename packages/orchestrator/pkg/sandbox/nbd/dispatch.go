@@ -17,6 +17,7 @@ import (
 
 	"github.com/e2b-dev/infra/packages/orchestrator/pkg/sandbox/block"
 	"github.com/e2b-dev/infra/packages/shared/pkg/logger"
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"github.com/e2b-dev/infra/packages/shared/pkg/telemetry"
 	"github.com/e2b-dev/infra/packages/shared/pkg/utils"
 )
@@ -58,6 +59,11 @@ var dispatchBufPool = sync.Pool{
 		return &b
 	},
 }
+
+// Handle reads large write payloads into a separate request-sized buffer.
+// A small staging buffer therefore covers fragmented headers without reserving
+// four MiB for every connection in the ordinary density pool.
+var ordinaryDispatchBufPool = sync.Pool{New: func() any { b := make([]byte, 64*1024); return &b }}
 
 type Provider interface {
 	ReadAt(ctx context.Context, p []byte, off int64) (int, error)
@@ -272,8 +278,12 @@ func (d *Dispatch) writeResponse(respError uint32, respHandle uint64, chunk []by
  *
  */
 func (d *Dispatch) Handle(ctx context.Context) error {
-	poolBuf := dispatchBufPool.Get().(*[]byte)
-	defer dispatchBufPool.Put(poolBuf)
+	pool := &dispatchBufPool
+	if memorybacking.Ordinary() {
+		pool = &ordinaryDispatchBufPool
+	}
+	poolBuf := pool.Get().(*[]byte)
+	defer pool.Put(poolBuf)
 	buffer := *poolBuf
 	wp := 0
 

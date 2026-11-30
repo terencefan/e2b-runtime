@@ -14,11 +14,17 @@ SELECT COUNT(DISTINCT eba.tag)::bigint AS total
 FROM public.env_build_assignments eba
 JOIN public.env_builds eb ON eb.id = eba.build_id
 WHERE eba.env_id = $1::text
+      AND ($2::text IS NULL OR starts_with(eba.tag, $2::text))
   AND eb.status_group = 'ready'
 `
 
-func (q *Queries) CountTemplateTags(ctx context.Context, templateID string) (int64, error) {
-	row := q.db.QueryRow(ctx, countTemplateTags, templateID)
+type CountTemplateTagsParams struct {
+	TemplateID string
+	TagPrefix  *string
+}
+
+func (q *Queries) CountTemplateTags(ctx context.Context, arg CountTemplateTagsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countTemplateTags, arg.TemplateID, arg.TagPrefix)
 	var total int64
 	err := row.Scan(&total)
 	return total, err

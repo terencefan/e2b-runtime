@@ -1,6 +1,7 @@
 package nodemanager
 
 import (
+	"github.com/e2b-dev/infra/packages/shared/pkg/memorybacking"
 	"time"
 
 	"github.com/e2b-dev/infra/packages/api/internal/api"
@@ -21,10 +22,12 @@ type Metrics struct {
 	CpuCount             uint32
 	MemoryAllocatedBytes uint64
 	MemoryUsedBytes      uint64
-	MemoryTotalBytes     uint64
-	SandboxCount         uint32
-	MaxSandboxes         int64
-	OutstandingWork      uint64
+	// MemoryObservedUsedBytes is the last host sample, without optimistic RAM charges.
+	MemoryObservedUsedBytes uint64
+	MemoryTotalBytes        uint64
+	SandboxCount            uint32
+	MaxSandboxes            int64
+	OutstandingWork         uint64
 
 	// Hugepage pool metrics (page counts)
 	HugePagesTotal    uint64
@@ -75,6 +78,7 @@ func (n *Node) updateMetrics(info *orchestratorinfo.ServiceInfoResponse) {
 	// Update host usage metrics
 	n.metrics.CpuPercent = info.GetMetricCpuPercent()
 	n.metrics.MemoryUsedBytes = info.GetMetricMemoryUsedBytes()
+	n.metrics.MemoryObservedUsedBytes = info.GetMetricMemoryUsedBytes()
 
 	// Update host total metrics
 	n.metrics.CpuCount = info.GetMetricCpuCount()
@@ -119,15 +123,16 @@ func (n *Node) Metrics() Metrics {
 	defer n.metricsMu.RUnlock()
 
 	result := Metrics{
-		CpuAllocated:         n.metrics.CpuAllocated,
-		CpuPercent:           n.metrics.CpuPercent,
-		CpuCount:             n.metrics.CpuCount,
-		MemoryAllocatedBytes: n.metrics.MemoryAllocatedBytes,
-		MemoryUsedBytes:      n.metrics.MemoryUsedBytes,
-		MemoryTotalBytes:     n.metrics.MemoryTotalBytes,
-		SandboxCount:         n.metrics.SandboxCount,
-		MaxSandboxes:         n.metrics.MaxSandboxes,
-		OutstandingWork:      n.metrics.OutstandingWork,
+		CpuAllocated:            n.metrics.CpuAllocated,
+		CpuPercent:              n.metrics.CpuPercent,
+		CpuCount:                n.metrics.CpuCount,
+		MemoryAllocatedBytes:    n.metrics.MemoryAllocatedBytes,
+		MemoryUsedBytes:         n.metrics.MemoryUsedBytes,
+		MemoryObservedUsedBytes: n.metrics.MemoryObservedUsedBytes,
+		MemoryTotalBytes:        n.metrics.MemoryTotalBytes,
+		SandboxCount:            n.metrics.SandboxCount,
+		MaxSandboxes:            n.metrics.MaxSandboxes,
+		OutstandingWork:         n.metrics.OutstandingWork,
 
 		HugePagesTotal:    n.metrics.HugePagesTotal,
 		HugePagesUsed:     n.metrics.HugePagesUsed,
@@ -161,9 +166,13 @@ func (n *Node) GetAPIMetric() api.NodeMetrics {
 		}
 	}
 
+	used := metrics.MemoryUsedBytes
+	if memorybacking.Ordinary() {
+		used = metrics.MemoryObservedUsedBytes
+	}
 	return api.NodeMetrics{
 		AllocatedMemoryBytes: metrics.MemoryAllocatedBytes,
-		MemoryUsedBytes:      metrics.MemoryUsedBytes,
+		MemoryUsedBytes:      used,
 		MemoryTotalBytes:     metrics.MemoryTotalBytes,
 		AllocatedCPU:         metrics.CpuAllocated,
 		CpuPercent:           metrics.CpuPercent,

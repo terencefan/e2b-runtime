@@ -91,3 +91,14 @@ func TestCmdlineArgsCacheKey(t *testing.T) {
 		}
 	})
 }
+
+func TestOrdinaryReportingRotatesOnlyItsOwnCache(t *testing.T) {
+	t.Parallel()
+	ctx := cmdlineContext(nil)
+	requireLegacy := testLayerKey(ctx)
+	ctx.Config.HugePages = true
+	ctx.Config.FreePageReporting = true
+	assert.Equal(t, requireLegacy, testLayerKey(ctx), "hugepage reporting cache remains unchanged")
+	ctx.Config.HugePages = false
+	assert.NotEqual(t, requireLegacy, testLayerKey(ctx), "ordinary reporting must not reuse pre-setup snapshots")
+}

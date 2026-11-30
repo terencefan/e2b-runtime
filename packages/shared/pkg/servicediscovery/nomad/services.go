@@ -23,8 +23,9 @@ import (
 type nomadDiscovery struct {
 	servicediscovery.NoSync
 
-	client       *nomadapi.Client
-	serviceNames []string
+	client             *nomadapi.Client
+	serviceNames       []string
+	allocationIdentity bool
 }
 
 // NewServices creates a Nomad-backed servicediscovery.Discoverer that enumerates registrations of
@@ -35,6 +36,11 @@ func NewServices(client *nomadapi.Client, serviceNames []string) servicediscover
 		client:       client,
 		serviceNames: serviceNames,
 	}
+}
+
+// NewBuilderServices keeps allocation identity so a restarted builder is resynced.
+func NewBuilderServices(client *nomadapi.Client, serviceNames []string) servicediscovery.Discoverer {
+	return &nomadDiscovery{client: client, serviceNames: serviceNames, allocationIdentity: true}
 }
 
 func (d *nomadDiscovery) ListInstances(ctx context.Context) ([]servicediscovery.Instance, error) {
@@ -65,10 +71,17 @@ func (d *nomadDiscovery) ListInstances(ctx context.Context) ([]servicediscovery.
 			// (e.g. a stopping allocation whose registration has not been
 			// reaped yet) or across services — are transient. Collapse them
 			// to keep IDs unique; earlier service names win.
-			if _, ok := seen[reg.NodeID]; ok {
+			identity := reg.NodeID
+			if d.allocationIdentity {
+				if reg.AllocID == "" {
+					return nil, fmt.Errorf("builder service %q has no allocation identity", serviceName)
+				}
+				identity = reg.AllocID
+			}
+			if _, ok := seen[identity]; ok {
 				continue
 			}
-			seen[reg.NodeID] = struct{}{}
+			seen[identity] = struct{}{}
 
 			// Truncated Nomad node ID, matching what the node-listing
 			// implementation produces, so node identity is stable across the
@@ -78,6 +91,9 @@ func (d *nomadDiscovery) ListInstances(ctx context.Context) ([]servicediscovery.
 				shortID = shortID[:consts.NodeIDLength]
 			}
 
+			if d.allocationIdentity {
+				shortID = reg.AllocID
+			}
 			out = append(out, servicediscovery.Instance{
 				WorkloadID: shortID,
 				NodeID:     reg.NodeID,

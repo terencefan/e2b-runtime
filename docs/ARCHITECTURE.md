@@ -1510,3 +1510,45 @@ Run `make generate` after changing any of them.
 ## Canary S3 compatibility build
 
 This deployment build selects SHA256 for S3 PUT and multipart uploads, including compressed parts and completion checksums. This preserves transport integrity on S3-compatible endpoints that reject CRC32. It does not alter object keys, snapshot formats, access controls, or bucket lifecycle policy. The build is based on public commit fa14b81a9078a0c5ced0ed0623111774dac9539d and is identified separately from the official prebuilt binary.
+
+### Production ordinary-page pool rollout
+
+The production backport keeps the deployed database schema and dependencies.
+`E2B_MEMORY_BACKING=ordinary` is a homogeneous pool setting: it must not be
+turned on while the same API still discovers legacy hugepage workers. A required
+`E2B_MEMORY_BUDGET_MIB` permits twice that budget in full guest declarations,
+including in-flight starts; `E2B_MEMORY_PRESSURE_PERCENT` independently gates
+new placement using observed physical usage. This does not guarantee future
+memory growth by all admitted guests. Ordinary pools opt into free-page
+reporting, guest cache trimming and demand-only paging with separate flags.
+
+New snapshots persist `memory_backing` in template metadata, carried across
+pause, template rewrites and prefetch export. Missing metadata means legacy
+hugepages. Serving rejects a backing mismatch before mapping memory. Cold
+FROM-template builds may reuse a legacy rootfs but produce a fresh ordinary
+snapshot; an old running-memory image is never reinterpreted as ordinary pages.
+
+`E2B_TEMPLATE_TAG_PREFIX` isolates production build publication and selection
+from Pilot defaults in the shared database. The prefix applies to default tags,
+explicit tags, including tag promotion/deletion. Explicit build UUIDs remain
+exact references, with their backing checked by the worker. There is no fallback
+to a legacy tag. Migration publishes prefixed tags without overwriting the old
+ones. API processes without this setting retain their existing behavior.
+
+`NOMAD_TEMPLATE_BUILDER_SERVICE_NAMES` optionally discovers builders by explicit
+Nomad service names. Builder workload identities use allocation IDs, so a
+restart is observed as a new instance; the unset configuration retains legacy
+allocation discovery. The production builder service is isolated from Pilot.
+The native Pilot experiment's kill-all recovery guard is not a production
+memory-protection policy; production host limits and rollback are deployed by
+the owning infrastructure automation.
+
+Shared-DB APIs also partition background build recovery, not just tag lookup.
+`E2B_BUILD_RECOVERY_TAG_PREFIX` positively selects production assignments and
+`E2B_BUILD_RECOVERY_EXCLUDE_TAG_PREFIX` excludes them from Pilot recovery.
+The SQL applies before adopting both unassigned pending and running builds,
+using literal prefix matching. Every API sharing the database must configure
+its scope; an unscoped legacy API can otherwise fail a foreign build whose
+builder it cannot discover. Direct dispatch remains on each pool's builders.
+Offline managed workers can set `MAX_SANDBOXES_PER_NODE` as their fallback;
+without it the existing 200-instance fallback remains unchanged.

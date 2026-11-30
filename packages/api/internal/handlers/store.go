@@ -187,10 +187,11 @@ func newNomadServiceDiscovery(config cfg.Config) (serviceDiscovery, error) {
 		nodes = servicediscovery.NewMerged(nodes, nomad.NewNodePool(client, "default"))
 	}
 
-	return serviceDiscovery{
-		nodes:            nodes,
-		templateBuilders: nomad.NewAllocations(client, sharedclusters.FilterTemplateBuilders),
-	}, nil
+	builders := nomad.NewAllocations(client, sharedclusters.FilterTemplateBuilders)
+	if len(config.NomadTemplateBuilderServiceNames) > 0 {
+		builders = nomad.NewBuilderServices(client, config.NomadTemplateBuilderServiceNames)
+	}
+	return serviceDiscovery{nodes: nodes, templateBuilders: builders}, nil
 }
 
 var _ api.ServerInterface = (*APIStore)(nil)
