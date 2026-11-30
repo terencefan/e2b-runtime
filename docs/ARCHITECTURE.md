@@ -1571,3 +1571,12 @@ list of physical node IDs. Unset preserves existing selection; an explicitly emp
 admits no new builds. It does not restrict persisted build lookup. During a migration,
 keep both old and new builder services in `NOMAD_TEMPLATE_BUILDER_SERVICE_NAMES` so old
 builds can complete while new builds go exclusively to the selected pool.
+Shared-DB APIs also partition background build recovery, not just tag lookup.
+`E2B_BUILD_RECOVERY_TAG_PREFIX` positively selects production assignments and
+`E2B_BUILD_RECOVERY_EXCLUDE_TAG_PREFIX` excludes them from Pilot recovery.
+The SQL applies before adopting both unassigned pending and running builds,
+using literal prefix matching. Every API sharing the database must configure
+its scope; an unscoped legacy API can otherwise fail a foreign build whose
+builder it cannot discover. Direct dispatch remains on each pool's builders.
+Offline managed workers can set `MAX_SANDBOXES_PER_NODE` as their fallback;
+without it the existing 200-instance fallback remains unchanged.
