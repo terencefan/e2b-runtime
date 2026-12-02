@@ -43,10 +43,12 @@ func constructLayerFilesFromOCI(
 		featureFlags,
 	)
 	provisionScript, err := getProvisionScript(ctx, ProvisionScriptParams{
-		BusyBox:        rootfs.SandboxBusyBoxPath,
-		ResultPath:     provisionScriptResultPath,
-		Provider:       buildContext.BuilderConfig.Provider,
-		DistroSelector: distro.ShellSelector(),
+		BusyBox:          rootfs.SandboxBusyBoxPath,
+		ResultPath:       provisionScriptResultPath,
+		Provider:         buildContext.BuilderConfig.Provider,
+		DistroSelector:   distro.ShellSelector(),
+		PackageMirrorURL: buildContext.BuilderConfig.TemplatePackageMirrorURL,
+		PackageMirrorCA:  buildContext.BuilderConfig.TemplatePackageMirrorCA,
 	})
 	if err != nil {
 		return nil, nil, containerregistry.Config{}, fmt.Errorf("error getting provision script: %w", err)

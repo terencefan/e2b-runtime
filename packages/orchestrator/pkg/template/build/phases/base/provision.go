@@ -42,6 +42,10 @@ const (
 
 //go:embed provision.sh
 var provisionScriptFile string
+
+//go:embed package-mirror.sh
+var packageMirrorScriptFile string
+
 var ProvisionScriptTemplate = tt.Must(tt.New("provisioning-script").Parse(provisionScriptFile))
 
 const (
@@ -56,13 +60,29 @@ type ProvisionScriptParams struct {
 	Provider   string
 	// DistroSelector is the generated POSIX-sh block that selects the base
 	// image's distro profile by its /etc/os-release ID.
-	DistroSelector string
+	DistroSelector         string
+	PackageMirrorURL       string
+	PackageMirrorCA        string
+	PackageMirrorBootstrap string
 }
 
 func getProvisionScript(
 	ctx context.Context,
 	params ProvisionScriptParams,
 ) (string, error) {
+	if params.PackageMirrorURL != "" {
+		var mirror bytes.Buffer
+		tmpl, err := tt.New("package-mirror").Funcs(tt.FuncMap{"shellQuote": func(s string) string {
+			return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'"
+		}}).Parse(packageMirrorScriptFile)
+		if err != nil {
+			return "", err
+		}
+		if err = tmpl.Execute(&mirror, params); err != nil {
+			return "", err
+		}
+		params.PackageMirrorBootstrap = mirror.String()
+	}
 	var scriptDef bytes.Buffer
 	err := ProvisionScriptTemplate.Execute(&scriptDef, params)
 	if err != nil {
