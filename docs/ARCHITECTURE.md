@@ -1542,3 +1542,10 @@ allocation discovery. The production builder service is isolated from Pilot.
 The native Pilot experiment's kill-all recovery guard is not a production
 memory-protection policy; production host limits and rollback are deployed by
 the owning infrastructure automation.
+
+## OCI image import ceiling
+
+The builder defaults to a 51200 MiB (50 GiB) maximum uncompressed base rootfs,
+controlled by `build-base-rootfs-size-limit-mb`. This builder limit is separate
+from a team's `maxFreeDiskSizeMb`, which caps requested free-space growth.
+Production releases must retain this fallback; an unset LaunchDarkly key uses it.
