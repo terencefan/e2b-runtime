@@ -1364,6 +1364,20 @@ sequenceDiagram
 
 ### Template build
 
+Managed deployments can set `TEMPLATE_PACKAGE_MIRROR_URL` to the Nexus repository
+base and `TEMPLATE_PACKAGE_MIRROR_CA_FILE` to its PEM trust root. During an OCI
+base-image build, provisioning rewrites standard Ubuntu APT (legacy and Deb822)
+and Alpine APK sources to the `ubuntu-archive`, `ubuntu-old-releases`, and
+`alpine-public` raw caches. Release/branch paths and vendor signing keys are
+preserved; private and offline sources remain unchanged. The mirror host bypasses
+image-level outbound proxies and its CA is seeded before dependency installation.
+The mirror URL, CA contents and bootstrap script contribute to the base-layer
+cache key even with an explicit provision-version flag. Disabled deployments keep
+their previous package behavior. Builds derived from an existing
+template inherit that template's package sources; existing published templates
+are not modified by enabling this option.
+
+
 ```mermaid
 sequenceDiagram
     autonumber
