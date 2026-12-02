@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -326,7 +328,7 @@ func (c *Cluster) GetByServiceInstanceID(serviceInstanceID string) (*Instance, b
 	return nil, false
 }
 
-func (c *Cluster) getRandomInstance(isMatch func(InstanceInfo, machineinfo.MachineInfo) bool) (*Instance, bool) {
+func (c *Cluster) getRandomInstance(isMatch func(string, InstanceInfo, machineinfo.MachineInfo) bool) (*Instance, bool) {
 	var instances []*Instance
 	for _, instance := range c.instances.Items() {
 		instances = append(instances, instance)
@@ -336,7 +338,7 @@ func (c *Cluster) getRandomInstance(isMatch func(InstanceInfo, machineinfo.Machi
 	rand.Shuffle(len(instances), func(i, j int) { instances[i], instances[j] = instances[j], instances[i] })
 
 	for _, instance := range instances {
-		if isMatch(instance.GetInfo(), instance.GetMachineInfo()) {
+		if isMatch(instance.NodeID, instance.GetInfo(), instance.GetMachineInfo()) {
 			return instance, true
 		}
 	}
@@ -355,8 +357,8 @@ func (c *Cluster) GetAvailableTemplateBuilder(ctx context.Context, expectedInfo 
 
 	versionTooOld := false        // an available builder was skipped only for its version
 	unavailableAtVersion := false // a builder at the version exists but cannot take work now
-	instance, ok := c.getRandomInstance(func(info InstanceInfo, machineInfo machineinfo.MachineInfo) bool {
-		if !info.IsBuilder {
+	instance, ok := c.getRandomInstance(func(nodeID string, info InstanceInfo, machineInfo machineinfo.MachineInfo) bool {
+		if !info.IsBuilder || !buildNodeAllowed(nodeID) {
 			return false
 		}
 
@@ -420,4 +422,18 @@ func (c *Cluster) GetResources() ClusterResource {
 // to handle newly joined orchestrators that may not yet be in the in-memory pool.
 func (c *Cluster) SyncInstances(ctx context.Context) error {
 	return c.synchronization.Sync(ctx)
+}
+
+// Restrict only new work: persisted builds must still resolve their original node.
+func buildNodeAllowed(nodeID string) bool {
+	raw, set := os.LookupEnv("E2B_TEMPLATE_BUILD_NODE_IDS")
+	if !set {
+		return true
+	}
+	for _, allowed := range strings.Split(raw, ",") {
+		if strings.TrimSpace(allowed) == nodeID && nodeID != "" {
+			return true
+		}
+	}
+	return false
 }

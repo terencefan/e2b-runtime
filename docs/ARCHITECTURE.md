@@ -1563,3 +1563,11 @@ The builder defaults to a 51200 MiB (50 GiB) maximum uncompressed base rootfs,
 controlled by `build-base-rootfs-size-limit-mb`. This builder limit is separate
 from a team's `maxFreeDiskSizeMb`, which caps requested free-space growth.
 Production releases must retain this fallback; an unset LaunchDarkly key uses it.
+
+## Builder dispatch during pool changes
+
+`E2B_TEMPLATE_BUILD_NODE_IDS` optionally restricts new template builds to a comma-separated
+list of physical node IDs. Unset preserves existing selection; an explicitly empty list
+admits no new builds. It does not restrict persisted build lookup. During a migration,
+keep both old and new builder services in `NOMAD_TEMPLATE_BUILDER_SERVICE_NAMES` so old
+builds can complete while new builds go exclusively to the selected pool.
