@@ -118,6 +118,14 @@ func baseLayerKey(indexVersion, provisionVersion, baseSource string, buildContex
 		baseSource,
 	}
 
+	if rendersRootfsFiles(buildContext) && buildContext.BuilderConfig.TemplatePackageMirrorURL != "" {
+		keys = append(keys, "package-mirror:"+cache.HashKeys(
+			packageMirrorScriptFile,
+			buildContext.BuilderConfig.TemplatePackageMirrorURL,
+			buildContext.BuilderConfig.TemplatePackageMirrorCA,
+		))
+	}
+
 	// Only when there are arguments, and this is the whole reason the append is
 	// conditional: HashKeys writes a separator before every key, so contributing an
 	// empty string would change the digest of every cached base layer for every team,

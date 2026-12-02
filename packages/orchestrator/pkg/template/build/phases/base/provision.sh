@@ -34,6 +34,8 @@ fi
 
 echo "Provisioning for distro '$E2B_DISTRO_ID' (init=$E2B_INIT_BIN, timesync=$E2B_TIMESYNC_UNIT, admin-group=$E2B_ADMIN_GROUP)"
 
+{{ .PackageMirrorBootstrap }}
+
 # Persist the resolved identity for later build phases (finalize sources it),
 # so the profile's values are defined once, here.
 mkdir -p /usr/local/share/e2b

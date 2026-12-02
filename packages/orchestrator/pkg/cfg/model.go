@@ -22,6 +22,10 @@ import (
 const DefaultBusyboxVersion = "1.36.1"
 
 type BuilderConfig struct {
+	TemplatePackageMirrorURL    string `env:"TEMPLATE_PACKAGE_MIRROR_URL"`
+	TemplatePackageMirrorCAFile string `env:"TEMPLATE_PACKAGE_MIRROR_CA_FILE"`
+	TemplatePackageMirrorCA     string `env:"-"`
+
 	featureflags.Config
 
 	FirecrackerVersionsDir string `env:"FIRECRACKER_VERSIONS_DIR" envDefault:"/fc-versions"`
@@ -211,6 +215,9 @@ func Parse() (Config, error) {
 		return config, err
 	}
 	applyFirecrackerLogLevel(&bc)
+	if err = loadTemplatePackageMirror(&bc); err != nil {
+		return config, err
+	}
 
 	config.BuilderConfig = bc
 
@@ -247,6 +254,9 @@ func ParseBuilder() (BuilderConfig, error) {
 		return BuilderConfig{}, err
 	}
 	applyFirecrackerLogLevel(&model)
+	if err = loadTemplatePackageMirror(&model); err != nil {
+		return BuilderConfig{}, err
+	}
 
 	if err = model.NetworkConfig.Validate(); err != nil {
 		return BuilderConfig{}, err
